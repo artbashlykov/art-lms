@@ -847,6 +847,21 @@ class Art_LMS_Orders {
 			return false;
 		}
 
+		// Pending = normal checkout; cancelled = possible late pay on an auto-cancelled duplicate.
+		$from_status = (string) $order->status;
+
+		if ( ! in_array( $from_status, array( self::STATUS_PENDING, self::STATUS_CANCELLED ), true ) ) {
+			return false;
+		}
+
+		/*
+		 * Duplicate link paid after we already cancelled it for a successful sibling:
+		 * acknowledge success for the gateway without creating a second paid order.
+		 */
+		if ( self::STATUS_CANCELLED === $from_status && self::buyer_has_other_paid_order_for_product( $order ) ) {
+			return true;
+		}
+
 		$order = self::ensure_order_user( $order );
 
 		if ( is_wp_error( $order ) ) {
@@ -894,7 +909,7 @@ class Art_LMS_Orders {
 			$update,
 			array(
 				'id'     => absint( $order_id ),
-				'status' => self::STATUS_PENDING,
+				'status' => $from_status,
 			),
 			$formats,
 			array( '%d', '%s' )
@@ -912,8 +927,11 @@ class Art_LMS_Orders {
 
 		Art_LMS_Payment_Buttons::grant_access_for_order( $order, $order_id );
 
+		// Drop sibling unpaid checkouts for the same buyer + payment button.
+		self::cancel_duplicate_pending_orders( $order );
+
 		/**
-		 * Always after a successful pending→paid transition (gateways + manual).
+		 * Always after a successful pending/cancelled→paid transition (gateways + manual).
 		 * Integrations should use this; art_lms_order_paid may be skipped when emails are suppressed.
 		 *
 		 * @param int                  $order_id     Order ID.
@@ -925,6 +943,208 @@ class Art_LMS_Orders {
 		if ( empty( $payment_data['skip_email'] ) ) {
 			do_action( 'art_lms_order_paid', $order_id, $order );
 		}
+
+		return true;
+	}
+
+	/**
+	 * Cancel other pending orders for the same buyer and payment button.
+	 *
+	 * Used after a successful payment so repeated checkout attempts do not clutter
+	 * the orders list. Does not delete rows (webhook / audit stay intact).
+	 *
+	 * @param object $paid_order Freshly paid order row.
+	 * @return int Number of orders cancelled.
+	 */
+	public static function cancel_duplicate_pending_orders( $paid_order ) {
+		if ( ! $paid_order || empty( $paid_order->id ) ) {
+			return 0;
+		}
+
+		$ids = self::find_duplicate_pending_order_ids( $paid_order );
+
+		if ( empty( $ids ) ) {
+			return 0;
+		}
+
+		$cancelled = 0;
+
+		foreach ( $ids as $duplicate_id ) {
+			if ( self::cancel_pending_order( (int) $duplicate_id ) ) {
+				++$cancelled;
+			}
+		}
+
+		return $cancelled;
+	}
+
+	/**
+	 * Whether the buyer already has another paid order for the same payment button.
+	 *
+	 * @param object $order Order row to compare against.
+	 * @return bool
+	 */
+	public static function buyer_has_other_paid_order_for_product( $order ) {
+		global $wpdb;
+
+		$order_id   = absint( $order->id ?? 0 );
+		$product_id = absint( $order->product_id ?? 0 );
+		$user_id    = absint( $order->user_id ?? 0 );
+		$email      = sanitize_email( (string) ( $order->email ?? '' ) );
+
+		if ( ! $order_id || ! $product_id ) {
+			return false;
+		}
+
+		if ( ! $user_id && '' === $email ) {
+			return false;
+		}
+
+		$table  = self::table_name();
+		$where  = array(
+			'product_id = %d',
+			'id <> %d',
+			'status = %s',
+		);
+		$params = array( $product_id, $order_id, self::STATUS_PAID );
+
+		if ( $user_id && '' !== $email ) {
+			$where[]  = '( user_id = %d OR email = %s )';
+			$params[] = $user_id;
+			$params[] = $email;
+		} elseif ( $user_id ) {
+			$where[]  = 'user_id = %d';
+			$params[] = $user_id;
+		} else {
+			$where[]  = 'email = %s';
+			$params[] = $email;
+		}
+
+		if ( self::column_exists( 'deleted_at' ) ) {
+			$where[] = self::sql_exclude_trashed();
+		}
+
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table/fragments are internal; values prepared.
+		$sql = $wpdb->prepare(
+			"SELECT id FROM `{$table}` WHERE " . implode( ' AND ', $where ) . ' LIMIT 1',
+			$params
+		);
+
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$found = $wpdb->get_var( $sql );
+
+		return ! empty( $found );
+	}
+
+	/**
+	 * Find pending (non-trashed) sibling orders for the same buyer + product.
+	 *
+	 * @param object $paid_order Paid order row.
+	 * @return int[]
+	 */
+	public static function find_duplicate_pending_order_ids( $paid_order ) {
+		global $wpdb;
+
+		$paid_id    = absint( $paid_order->id ?? 0 );
+		$product_id = absint( $paid_order->product_id ?? 0 );
+		$user_id    = absint( $paid_order->user_id ?? 0 );
+		$email      = sanitize_email( (string) ( $paid_order->email ?? '' ) );
+
+		if ( ! $paid_id || ! $product_id ) {
+			return array();
+		}
+
+		if ( ! $user_id && '' === $email ) {
+			return array();
+		}
+
+		$table  = self::table_name();
+		$where  = array(
+			'product_id = %d',
+			'id <> %d',
+			'status = %s',
+		);
+		$params = array( $product_id, $paid_id, self::STATUS_PENDING );
+
+		if ( $user_id && '' !== $email ) {
+			$where[]  = '( user_id = %d OR email = %s )';
+			$params[] = $user_id;
+			$params[] = $email;
+		} elseif ( $user_id ) {
+			$where[]  = 'user_id = %d';
+			$params[] = $user_id;
+		} else {
+			$where[]  = 'email = %s';
+			$params[] = $email;
+		}
+
+		if ( self::column_exists( 'deleted_at' ) ) {
+			$where[] = self::sql_exclude_trashed();
+		}
+
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table/fragments are internal; values prepared.
+		$sql = $wpdb->prepare(
+			"SELECT id FROM `{$table}` WHERE " . implode( ' AND ', $where ) . ' ORDER BY id ASC',
+			$params
+		);
+
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$ids = $wpdb->get_col( $sql );
+
+		if ( empty( $ids ) ) {
+			return array();
+		}
+
+		return array_map( 'absint', $ids );
+	}
+
+	/**
+	 * Cancel a single pending order (optimistic lock on status).
+	 *
+	 * @param int $order_id Order ID.
+	 * @return bool
+	 */
+	public static function cancel_pending_order( $order_id ) {
+		global $wpdb;
+
+		$order_id = absint( $order_id );
+
+		if ( ! $order_id ) {
+			return false;
+		}
+
+		$order = self::get( $order_id );
+
+		if ( ! $order || self::STATUS_PENDING !== $order->status || self::is_trashed( $order ) ) {
+			return false;
+		}
+
+		$result = $wpdb->update(
+			self::table_name(),
+			array( 'status' => self::STATUS_CANCELLED ),
+			array(
+				'id'     => $order_id,
+				'status' => self::STATUS_PENDING,
+			),
+			array( '%s' ),
+			array( '%d', '%s' )
+		);
+
+		if ( false === $result || 0 === $result ) {
+			return false;
+		}
+
+		$fresh = self::get( $order_id );
+
+		/**
+		 * Fires after an order status changes.
+		 *
+		 * @param int         $order_id   Order ID.
+		 * @param string      $new_status New status.
+		 * @param string      $old_status Previous status.
+		 * @param object|null $order      Order row.
+		 */
+		do_action( 'art_lms_order_status_changed', $order_id, self::STATUS_CANCELLED, self::STATUS_PENDING, $fresh );
 
 		return true;
 	}

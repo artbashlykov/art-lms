@@ -780,7 +780,9 @@ class Art_LMS_Email {
 	}
 
 	/**
-	 * Get payment button title for order.
+	 * Get payment button product name for order emails ({товар}).
+	 *
+	 * Uses the «Продукт» field, not the admin post title.
 	 *
 	 * @param object $order Order object.
 	 * @return string
@@ -792,9 +794,9 @@ class Art_LMS_Email {
 			return '—';
 		}
 
-		$title = get_the_title( $button_id );
+		$name = Art_LMS_Payment_Buttons::get_product_name( $button_id );
 
-		return $title ? $title : '—';
+		return '' !== $name ? $name : '—';
 	}
 
 	/**
