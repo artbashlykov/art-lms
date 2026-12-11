@@ -580,20 +580,21 @@ class Art_LMS_Statistics {
 	}
 
 	/**
-	 * Format money for admin UI.
+	 * Format money for admin UI (whole rubles, no kopecks).
 	 *
 	 * @param float  $amount   Amount.
 	 * @param string $currency Currency code.
 	 * @return string
 	 */
 	public static function format_money( $amount, $currency = 'RUB' ) {
-		$formatted = number_format( (float) $amount, 2, ',', ' ' );
+		$nbsp      = "\xc2\xa0";
+		$formatted = number_format( round( (float) $amount ), 0, '.', $nbsp );
 
 		if ( 'RUB' === strtoupper( $currency ) ) {
-			return $formatted . ' ₽';
+			return $formatted . $nbsp . '₽';
 		}
 
-		return trim( $formatted . ' ' . strtoupper( $currency ) );
+		return trim( $formatted . $nbsp . strtoupper( $currency ) );
 	}
 
 	/**

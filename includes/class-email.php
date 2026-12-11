@@ -800,20 +800,16 @@ class Art_LMS_Email {
 	}
 
 	/**
-	 * Format order amount with currency.
+	 * Format order amount with currency (whole rubles, no kopecks).
 	 *
 	 * @param object $order Order object.
 	 * @return string
 	 */
 	private static function format_order_amount( $order ) {
-		$amount   = number_format( (float) ( $order->amount ?? 0 ), 2, '.', ' ' );
-		$currency = strtoupper( (string) ( $order->currency ?? 'RUB' ) );
-
-		if ( 'RUB' === $currency ) {
-			return $amount . ' ₽';
-		}
-
-		return trim( $amount . ' ' . $currency );
+		return Art_LMS_Orders::format_amount(
+			$order->amount ?? 0,
+			$order->currency ?? 'RUB'
+		);
 	}
 
 	/**

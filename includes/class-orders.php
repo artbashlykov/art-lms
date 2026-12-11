@@ -1986,6 +1986,11 @@ class Art_LMS_Orders {
 			}
 		}
 
+		$raw_amount = (string) ( $order->amount ?? '' );
+		$amount     = '' !== $raw_amount && is_numeric( $raw_amount )
+			? (string) (int) round( (float) $raw_amount )
+			: $raw_amount;
+
 		return array(
 			'id'              => (int) $order->id,
 			'product_id'      => (int) $order->product_id,
@@ -1993,7 +1998,7 @@ class Art_LMS_Orders {
 			'email'           => $order->email,
 			'name'            => $order->name,
 			'phone'           => $order->phone,
-			'amount'          => $order->amount,
+			'amount'          => $amount,
 			'status'          => $order->status,
 			'payment_label'   => $order->payment_label,
 			'payment_gateway'        => $order->payment_gateway ?? '',

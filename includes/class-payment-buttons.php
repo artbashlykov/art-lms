@@ -571,11 +571,17 @@ class Art_LMS_Payment_Buttons {
 				}
 			}
 
+			$raw_price = trim( (string) $meta['price'] );
+			$norm      = str_replace( array( ' ', "\xc2\xa0", ',' ), array( '', '', '.' ), $raw_price );
+			$price_out = '' !== $norm && is_numeric( $norm )
+				? (string) (int) round( (float) $norm )
+				: $raw_price;
+
 			$options[] = array(
 				'id'          => $button_id,
 				'title'       => self::get_admin_title( $button_id ),
 				'admin_title' => self::get_admin_title( $button_id ),
-				'price'       => trim( (string) $meta['price'] ),
+				'price'       => $price_out,
 				'materials'   => $materials,
 			);
 		}

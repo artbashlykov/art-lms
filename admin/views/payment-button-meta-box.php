@@ -57,13 +57,20 @@ $price_value           = trim( (string) ( $meta['price'] ?? '' ) );
 					<label for="art_lms_compare_price"><?php esc_html_e( 'Зачёркнутая цена (₽)', 'art-lms' ); ?></label>
 				</th>
 				<td>
+					<?php
+					$compare_price_display = (string) ( $meta['compare_price'] ?? '' );
+					$compare_price_norm    = str_replace( array( ' ', "\xc2\xa0", ',' ), array( '', '', '.' ), $compare_price_display );
+					if ( '' !== $compare_price_norm && is_numeric( $compare_price_norm ) ) {
+						$compare_price_display = (string) (int) round( (float) $compare_price_norm );
+					}
+					?>
 					<input
 						type="text"
 						class="regular-text"
 						id="art_lms_compare_price"
 						name="art_lms_compare_price"
-						value="<?php echo esc_attr( $meta['compare_price'] ?? '' ); ?>"
-						inputmode="decimal"
+						value="<?php echo esc_attr( $compare_price_display ); ?>"
+						inputmode="numeric"
 					>
 					<p class="description"><?php esc_html_e( 'Необязательно. Старая цена «до скидки».', 'art-lms' ); ?></p>
 				</td>
@@ -73,13 +80,20 @@ $price_value           = trim( (string) ( $meta['price'] ?? '' ) );
 					<label for="art_lms_price"><?php esc_html_e( 'Цена (₽)', 'art-lms' ); ?></label>
 				</th>
 				<td>
+					<?php
+					$price_display = (string) ( $meta['price'] ?? '' );
+					$price_norm    = str_replace( array( ' ', "\xc2\xa0", ',' ), array( '', '', '.' ), $price_display );
+					if ( '' !== $price_norm && is_numeric( $price_norm ) ) {
+						$price_display = (string) (int) round( (float) $price_norm );
+					}
+					?>
 					<input
 						type="text"
 						class="regular-text"
 						id="art_lms_price"
 						name="art_lms_price"
-						value="<?php echo esc_attr( $meta['price'] ?? '' ); ?>"
-						inputmode="decimal"
+						value="<?php echo esc_attr( $price_display ); ?>"
+						inputmode="numeric"
 						autocomplete="off"
 					>
 					<p
