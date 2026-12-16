@@ -1901,26 +1901,19 @@ class Art_LMS_Payment_Buttons {
 	}
 
 	/**
-	 * Checkout access label for a payment button (supports per-material terms).
+	 * Checkout access label for a payment button.
+	 *
+	 * Per-material access has no single checkout line — hide the label entirely.
 	 *
 	 * @param array $meta Button meta from get_meta().
-	 * @return string Empty when all materials are unlimited.
+	 * @return string Empty when unlimited or per-material scope.
 	 */
 	public static function get_checkout_access_label_for_meta( $meta ) {
 		$meta  = is_array( $meta ) ? $meta : array();
 		$scope = self::normalize_access_scope( $meta['access_scope'] ?? self::ACCESS_SCOPE_SHARED );
 
-		if ( self::ACCESS_SCOPE_PER_MATERIAL === $scope && ! self::material_access_days_are_uniform( $meta ) ) {
-			return __( 'Срок доступа зависит от материала', 'art-lms' );
-		}
-
 		if ( self::ACCESS_SCOPE_PER_MATERIAL === $scope ) {
-			$ids = isset( $meta['material_ids'] ) && is_array( $meta['material_ids'] ) ? $meta['material_ids'] : array();
-			$days = ! empty( $ids )
-				? self::get_access_days_for_material_from_meta( $meta, (int) $ids[0] )
-				: absint( $meta['access_days'] ?? 0 );
-
-			return self::get_checkout_access_label( $days );
+			return '';
 		}
 
 		return self::get_checkout_access_label( (int) ( $meta['access_days'] ?? 0 ) );
