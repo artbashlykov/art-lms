@@ -56,7 +56,7 @@ $actions_class = Art_LMS_Settings::get_checkout_button_actions_class();
 			$preview_price = __( '1 990 ₽', 'art-lms' );
 		} else {
 			$product_name = Art_LMS_Payment_Buttons::get_product_name( $button_id );
-			$access_label = Art_LMS_Payment_Buttons::get_checkout_access_label( (int) ( $button_meta['access_days'] ?? 0 ) );
+			$access_label = Art_LMS_Payment_Buttons::get_checkout_access_label_for_meta( $button_meta );
 			$has_summary  = $product_name || ! empty( $button_meta['price'] ) || ! empty( $button_meta['compare_price'] ) || '' !== $access_label;
 			$preview_price = '';
 		}

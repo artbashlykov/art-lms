@@ -315,7 +315,7 @@ $access_expires_map = isset( $access_expires_map ) && is_array( $access_expires_
 									<?php echo esc_html( $expires_display['label'] ); ?>
 								<?php endif; ?>
 							</td>
-							<td class="<?php echo esc_attr( Art_LMS_Admin_Orders::get_list_column_class( 'amount' ) ); ?>" data-label="<?php esc_attr_e( 'Сумма', 'art-lms' ); ?>">
+							<td class="<?php echo esc_attr( Art_LMS_Admin_Orders::get_list_column_class( 'amount' ) ); ?> art-lms-num" data-label="<?php esc_attr_e( 'Сумма', 'art-lms' ); ?>">
 								<?php echo esc_html( Art_LMS_Orders::format_amount( $order->amount, $order->currency ?? 'RUB' ) ); ?>
 							</td>
 							<td class="<?php echo esc_attr( Art_LMS_Admin_Orders::get_list_column_class( 'status' ) ); ?>" data-label="<?php esc_attr_e( 'Статус', 'art-lms' ); ?>">

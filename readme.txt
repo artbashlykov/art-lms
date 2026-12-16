@@ -2,9 +2,9 @@
 Contributors: artbashlykov
 Tags: lms, elearning, payments, digital products, checkout
 Requires at least: 6.0
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.18.17
+Stable tag: 2.18.22
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -89,6 +89,23 @@ When a customer completes checkout with a live payment gateway enabled, the plug
 By default, no. If you enable **Delete all plugin data when uninstalling ART LMS** in the general plugin settings and then delete the plugin from the Plugins screen, the plugin removes its custom database tables, settings, materials, payment buttons, order/access records, plugin-specific user meta, and the `art_lms_customer` role. WordPress pages you selected in the settings are not deleted.
 
 == Changelog ==
+
+= 2.18.22 =
+* Payment buttons: merge access scope into «Срок доступа» (option «Свой срок у каждого материала»).
+
+= 2.18.21 =
+* Payment buttons: show «дн.» next to custom per-material access duration input.
+
+= 2.18.20 =
+* Admin: format all numbers with non-breaking thousands spaces (1 000) and keep them on one line.
+
+= 2.18.19 =
+* Payment buttons: optional per-material access duration (shared term vs own term for each material).
+
+= 2.18.18 =
+* SEO: correct document title and Open Graph for checkout, login, password, and materials (Telegram/social previews no longer show ART Starter «Блог»).
+* Compatibility: Tested up to WordPress 7.2.
+* Materials: remove «Урок N из M» line above the lesson title.
 
 = 2.18.17 =
 * UI & Emails: remove kopecks everywhere (statistics, email templates, order edit form, payment button price inputs); payment gateway API payloads unchanged.

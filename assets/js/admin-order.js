@@ -2,6 +2,41 @@
 	'use strict';
 
 	var paymentButtons = (window.artLmsAdminOrder && artLmsAdminOrder.paymentButtons) || [];
+	var NBSP = '\u00a0';
+
+	function formatIntegerGrouped(value) {
+		var normalized = String(value == null ? '' : value)
+			.replace(/[\s\u00a0]/g, '')
+			.replace(',', '.');
+
+		if (normalized === '' || isNaN(normalized)) {
+			return value == null ? '' : String(value);
+		}
+
+		var intPart = String(Math.round(Number(normalized)));
+		var sign = '';
+
+		if (intPart.charAt(0) === '-') {
+			sign = '-';
+			intPart = intPart.slice(1);
+		}
+
+		return sign + intPart.replace(/\B(?=(\d{3})+(?!\d))/g, NBSP);
+	}
+
+	function formatNumInput($input) {
+		if (!$input || !$input.length) {
+			return;
+		}
+
+		var raw = $.trim($input.val() || '');
+
+		if (!raw) {
+			return;
+		}
+
+		$input.val(formatIntegerGrouped(raw));
+	}
 
 	function setStatus($status, message, type) {
 		$status
@@ -61,7 +96,7 @@
 		}
 
 		if (settings.forceAmount || !$.trim($amount.val())) {
-			$amount.val(button.price);
+			$amount.val(formatIntegerGrouped(button.price));
 		}
 	}
 
@@ -152,6 +187,12 @@
 		$form.on('change', '#art_lms_order_product_id', function () {
 			applyPaymentButtonSelection($form, { forceAmount: false });
 		});
+
+		$form.on('blur', '#art_lms_order_amount, .art-lms-num-input', function () {
+			formatNumInput($(this));
+		});
+
+		formatNumInput($form.find('#art_lms_order_amount'));
 
 		$form.on('submit', function () {			var $identity = $form.find('#art_lms_order_buyer_identity');
 			var $email = $form.find('#art_lms_order_email');

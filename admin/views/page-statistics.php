@@ -84,7 +84,7 @@ $chart_height_px = 220;
 		<?php foreach ( $kpis as $kpi ) : ?>
 			<div class="art-lms-statistics-kpi art-lms-statistics-kpi--<?php echo esc_attr( $kpi['key'] ); ?>">
 				<div class="art-lms-statistics-kpi__label"><?php echo esc_html( $kpi['label'] ); ?></div>
-				<div class="art-lms-statistics-kpi__value"><?php echo esc_html( $kpi['value'] ); ?></div>
+				<div class="art-lms-statistics-kpi__value art-lms-num"><?php echo esc_html( $kpi['value'] ); ?></div>
 			</div>
 		<?php endforeach; ?>
 	</div>
@@ -99,7 +99,7 @@ $chart_height_px = 220;
 						printf(
 							/* translators: %s: conversion percent */
 							esc_html__( 'Конверсия в оплату: %s%%', 'art-lms' ),
-							esc_html( number_format_i18n( (float) ( $funnel['conversion'] ?? 0 ), 1 ) )
+							esc_html( Art_LMS_Formatting::format_decimal( (float) ( $funnel['conversion'] ?? 0 ), 1 ) )
 						);
 						?>
 					</p>
@@ -122,8 +122,8 @@ $chart_height_px = 220;
 							<div class="art-lms-statistics-funnel__bar" aria-hidden="true">
 								<span style="width: <?php echo esc_attr( (string) min( 100, (float) $step['share'] ) ); ?>%;"></span>
 							</div>
-							<div class="art-lms-statistics-funnel__count"><?php echo esc_html( number_format_i18n( (int) $step['count'] ) ); ?></div>
-							<div class="art-lms-statistics-funnel__share"><?php echo esc_html( number_format_i18n( (float) $step['share'], 1 ) ); ?>%</div>
+							<div class="art-lms-statistics-funnel__count art-lms-num"><?php echo esc_html( Art_LMS_Formatting::format_integer( (int) $step['count'] ) ); ?></div>
+							<div class="art-lms-statistics-funnel__share art-lms-num"><?php echo esc_html( Art_LMS_Formatting::format_decimal( (float) $step['share'], 1 ) ); ?>%</div>
 						</div>
 					<?php endforeach; ?>
 				</div>
@@ -152,11 +152,11 @@ $chart_height_px = 220;
 						<?php foreach ( $gateways as $gateway ) : ?>
 							<tr>
 								<td><?php echo esc_html( $gateway['title'] ); ?></td>
-								<td><?php echo esc_html( number_format_i18n( (int) $gateway['orders_count'] ) ); ?></td>
-								<td><?php echo esc_html( number_format_i18n( (int) $gateway['paid_count'] ) ); ?></td>
-								<td><?php echo esc_html( $gateway['revenue_fmt'] ); ?></td>
-								<td><?php echo esc_html( number_format_i18n( (float) $gateway['conversion'], 1 ) ); ?>%</td>
-								<td><?php echo esc_html( number_format_i18n( (float) $gateway['revenue_share'], 1 ) ); ?>%</td>
+								<td class="art-lms-num"><?php echo esc_html( Art_LMS_Formatting::format_integer( (int) $gateway['orders_count'] ) ); ?></td>
+								<td class="art-lms-num"><?php echo esc_html( Art_LMS_Formatting::format_integer( (int) $gateway['paid_count'] ) ); ?></td>
+								<td class="art-lms-num"><?php echo esc_html( $gateway['revenue_fmt'] ); ?></td>
+								<td class="art-lms-num"><?php echo esc_html( Art_LMS_Formatting::format_decimal( (float) $gateway['conversion'], 1 ) ); ?>%</td>
+								<td class="art-lms-num"><?php echo esc_html( Art_LMS_Formatting::format_decimal( (float) $gateway['revenue_share'], 1 ) ); ?>%</td>
 							</tr>
 						<?php endforeach; ?>
 					</tbody>
@@ -187,7 +187,7 @@ $chart_height_px = 220;
 								style="height: <?php echo esc_attr( (string) $bar_height ); ?>px;"
 								aria-label="<?php echo esc_attr( sprintf( '%s: %s', $day['label'], $revenue_fmt ) ); ?>"
 							>
-								<div class="art-lms-statistics-chart__tooltip" role="tooltip">
+								<div class="art-lms-statistics-chart__tooltip art-lms-num" role="tooltip">
 									<?php echo esc_html( $revenue_fmt ); ?>
 								</div>
 							</div>
@@ -224,9 +224,9 @@ $chart_height_px = 220;
 									<?php echo esc_html( $product['title'] ); ?>
 								<?php endif; ?>
 							</td>
-							<td><?php echo esc_html( number_format_i18n( (int) $product['sales_count'] ) ); ?></td>
-							<td><?php echo esc_html( $product['revenue_fmt'] ); ?></td>
-							<td><?php echo esc_html( number_format_i18n( (float) $product['share'], 1 ) ); ?>%</td>
+							<td class="art-lms-num"><?php echo esc_html( Art_LMS_Formatting::format_integer( (int) $product['sales_count'] ) ); ?></td>
+							<td class="art-lms-num"><?php echo esc_html( $product['revenue_fmt'] ); ?></td>
+							<td class="art-lms-num"><?php echo esc_html( Art_LMS_Formatting::format_decimal( (float) $product['share'], 1 ) ); ?>%</td>
 						</tr>
 					<?php endforeach; ?>
 				</tbody>

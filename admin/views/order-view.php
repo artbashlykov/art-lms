@@ -114,7 +114,7 @@ $can_send_email    = Art_LMS_Orders::STATUS_PAID !== $order->status;
 				<tr>
 					<th scope="row"><?php esc_html_e( 'Сумма', 'art-lms' ); ?></th>
 					<td>
-						<span class="regular-text art-lms-order-view-amount">
+						<span class="regular-text art-lms-order-view-amount art-lms-num">
 							<?php echo esc_html( Art_LMS_Orders::format_amount( $order->amount, $order->currency ?? 'RUB' ) ); ?>
 						</span>
 					</td>

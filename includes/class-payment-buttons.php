@@ -20,12 +20,17 @@ class Art_LMS_Payment_Buttons {
 
 	const CHECKOUT_QUERY_ARG = 'art_lms_button';
 
-	const META_PRICE         = '_art_lms_price';
-	const META_COMPARE_PRICE = '_art_lms_compare_price';
-	const META_PRODUCT_NAME  = '_art_lms_product_name';
-	const META_ACCESS_DAYS   = '_art_lms_access_days';
-	const META_MATERIAL_IDS  = '_art_lms_material_ids';
-	const META_ENABLED       = '_art_lms_button_enabled';
+	const META_PRICE                = '_art_lms_price';
+	const META_COMPARE_PRICE        = '_art_lms_compare_price';
+	const META_PRODUCT_NAME         = '_art_lms_product_name';
+	const META_ACCESS_DAYS          = '_art_lms_access_days';
+	const META_ACCESS_SCOPE         = '_art_lms_access_scope';
+	const META_MATERIAL_ACCESS_DAYS = '_art_lms_material_access_days';
+	const META_MATERIAL_IDS         = '_art_lms_material_ids';
+	const META_ENABLED              = '_art_lms_button_enabled';
+
+	const ACCESS_SCOPE_SHARED       = 'shared';
+	const ACCESS_SCOPE_PER_MATERIAL = 'per_material';
 
 	const ADMIN_VISIBILITY_QUERY_ARG = 'art_lms_button_visibility';
 
@@ -168,6 +173,39 @@ class Art_LMS_Payment_Buttons {
 				'type'          => 'integer',
 				'default'       => 0,
 				'auth_callback' => array( __CLASS__, 'meta_auth_callback' ),
+			)
+		);
+
+		register_post_meta(
+			self::POST_TYPE,
+			self::META_ACCESS_SCOPE,
+			array(
+				'show_in_rest'      => true,
+				'single'            => true,
+				'type'              => 'string',
+				'default'           => self::ACCESS_SCOPE_SHARED,
+				'auth_callback'     => array( __CLASS__, 'meta_auth_callback' ),
+				'sanitize_callback' => array( __CLASS__, 'normalize_access_scope' ),
+			)
+		);
+
+		register_post_meta(
+			self::POST_TYPE,
+			self::META_MATERIAL_ACCESS_DAYS,
+			array(
+				'show_in_rest'      => array(
+					'schema' => array(
+						'type'                 => 'object',
+						'additionalProperties' => array(
+							'type' => 'integer',
+						),
+					),
+				),
+				'single'            => true,
+				'type'              => 'object',
+				'default'           => array(),
+				'auth_callback'     => array( __CLASS__, 'meta_auth_callback' ),
+				'sanitize_callback' => array( __CLASS__, 'normalize_material_access_days' ),
 			)
 		);
 
@@ -453,40 +491,195 @@ class Art_LMS_Payment_Buttons {
 	public static function get_payment_button_editor_config() {
 		return array(
 			'metaKeys' => array(
-				'productName'  => self::META_PRODUCT_NAME,
-				'price'        => self::META_PRICE,
-				'comparePrice' => self::META_COMPARE_PRICE,
-				'accessDays'   => self::META_ACCESS_DAYS,
-				'materialIds'  => self::META_MATERIAL_IDS,
-				'enabled'      => self::META_ENABLED,
+				'productName'         => self::META_PRODUCT_NAME,
+				'price'               => self::META_PRICE,
+				'comparePrice'        => self::META_COMPARE_PRICE,
+				'accessDays'          => self::META_ACCESS_DAYS,
+				'accessScope'         => self::META_ACCESS_SCOPE,
+				'materialAccessDays'  => self::META_MATERIAL_ACCESS_DAYS,
+				'materialIds'         => self::META_MATERIAL_IDS,
+				'enabled'             => self::META_ENABLED,
 			),
-			'accessPresets' => array(
-				array(
-					'value' => '0',
-					'label' => __( 'Без ограничения', 'art-lms' ),
-				),
-				array(
-					'value' => '30',
-					'label' => __( '30 дней', 'art-lms' ),
-				),
-				array(
-					'value' => '90',
-					'label' => __( '90 дней', 'art-lms' ),
-				),
-				array(
-					'value' => '180',
-					'label' => __( '180 дней', 'art-lms' ),
-				),
-				array(
-					'value' => '365',
-					'label' => __( '1 год', 'art-lms' ),
-				),
-				array(
-					'value' => 'custom',
-					'label' => __( 'Свой срок…', 'art-lms' ),
-				),
+			'accessPresets'       => self::get_access_day_presets(),
+			'buttonAccessPresets' => self::get_button_access_mode_presets(),
+		);
+	}
+
+	/**
+	 * Access duration presets for per-material selects.
+	 *
+	 * @return array<int, array{value:string,label:string}>
+	 */
+	public static function get_access_day_presets() {
+		return array(
+			array(
+				'value' => '0',
+				'label' => __( 'Без ограничения', 'art-lms' ),
+			),
+			array(
+				'value' => '30',
+				'label' => __( '30 дней', 'art-lms' ),
+			),
+			array(
+				'value' => '90',
+				'label' => __( '90 дней', 'art-lms' ),
+			),
+			array(
+				'value' => '180',
+				'label' => __( '180 дней', 'art-lms' ),
+			),
+			array(
+				'value' => '365',
+				'label' => __( '1 год', 'art-lms' ),
+			),
+			array(
+				'value' => 'custom',
+				'label' => __( 'Свой срок…', 'art-lms' ),
 			),
 		);
+	}
+
+	/**
+	 * Access duration presets for the payment button «Срок доступа» select.
+	 *
+	 * @return array<int, array{value:string,label:string}>
+	 */
+	public static function get_button_access_mode_presets() {
+		$presets   = self::get_access_day_presets();
+		$presets[] = array(
+			'value' => self::ACCESS_SCOPE_PER_MATERIAL,
+			'label' => __( 'Свой срок у каждого материала', 'art-lms' ),
+		);
+
+		return $presets;
+	}
+
+	/**
+	 * Normalize access scope meta value.
+	 *
+	 * @param mixed $value Raw value.
+	 * @return string
+	 */
+	public static function normalize_access_scope( $value ) {
+		$value = sanitize_key( (string) $value );
+
+		if ( self::ACCESS_SCOPE_PER_MATERIAL === $value ) {
+			return self::ACCESS_SCOPE_PER_MATERIAL;
+		}
+
+		return self::ACCESS_SCOPE_SHARED;
+	}
+
+	/**
+	 * Normalize material_id => access_days map.
+	 *
+	 * @param mixed $value Raw map.
+	 * @return array<int, int>
+	 */
+	public static function normalize_material_access_days( $value ) {
+		if ( ! is_array( $value ) ) {
+			return array();
+		}
+
+		$out = array();
+
+		foreach ( $value as $material_id => $days ) {
+			$material_id = absint( $material_id );
+
+			if ( ! $material_id ) {
+				continue;
+			}
+
+			$out[ $material_id ] = absint( $days );
+		}
+
+		return $out;
+	}
+
+	/**
+	 * Resolve access days for one material on a payment button.
+	 *
+	 * @param array $meta        Button meta from get_meta().
+	 * @param int   $material_id Material post ID.
+	 * @return int
+	 */
+	public static function get_access_days_for_material_from_meta( $meta, $material_id ) {
+		$meta        = is_array( $meta ) ? $meta : array();
+		$material_id = absint( $material_id );
+		$shared      = absint( $meta['access_days'] ?? 0 );
+
+		if ( self::ACCESS_SCOPE_PER_MATERIAL !== ( $meta['access_scope'] ?? self::ACCESS_SCOPE_SHARED ) ) {
+			return $shared;
+		}
+
+		$map = isset( $meta['material_access_days'] ) && is_array( $meta['material_access_days'] )
+			? $meta['material_access_days']
+			: array();
+
+		if ( $material_id && array_key_exists( $material_id, $map ) ) {
+			return absint( $map[ $material_id ] );
+		}
+
+		return $shared;
+	}
+
+	/**
+	 * Whether all materials share the same access days value.
+	 *
+	 * @param array $meta Button meta.
+	 * @return bool
+	 */
+	public static function material_access_days_are_uniform( $meta ) {
+		$meta = is_array( $meta ) ? $meta : array();
+		$ids  = isset( $meta['material_ids'] ) && is_array( $meta['material_ids'] ) ? $meta['material_ids'] : array();
+
+		if ( count( $ids ) <= 1 ) {
+			return true;
+		}
+
+		$first = null;
+
+		foreach ( $ids as $material_id ) {
+			$days = self::get_access_days_for_material_from_meta( $meta, (int) $material_id );
+
+			if ( null === $first ) {
+				$first = $days;
+				continue;
+			}
+
+			if ( $days !== $first ) {
+				return false;
+			}
+		}
+
+		return true;
+	}
+
+	/**
+	 * Admin list / summary label for button access settings.
+	 *
+	 * @param array $meta Button meta.
+	 * @return string
+	 */
+	public static function format_button_access_summary( $meta ) {
+		$meta  = is_array( $meta ) ? $meta : array();
+		$scope = self::normalize_access_scope( $meta['access_scope'] ?? self::ACCESS_SCOPE_SHARED );
+
+		if ( self::ACCESS_SCOPE_PER_MATERIAL === $scope ) {
+			if ( ! self::material_access_days_are_uniform( $meta ) ) {
+				return __( 'Разный по материалам', 'art-lms' );
+			}
+
+			$ids = isset( $meta['material_ids'] ) && is_array( $meta['material_ids'] ) ? $meta['material_ids'] : array();
+
+			if ( ! empty( $ids ) ) {
+				return self::format_access_days_label(
+					self::get_access_days_for_material_from_meta( $meta, (int) $ids[0] )
+				);
+			}
+		}
+
+		return self::format_access_days_label( (int) ( $meta['access_days'] ?? 0 ) );
 	}
 
 	/**
@@ -508,13 +701,29 @@ class Art_LMS_Payment_Buttons {
 			)
 		);
 
+		$material_access_days = self::normalize_material_access_days(
+			get_post_meta( $button_id, self::META_MATERIAL_ACCESS_DAYS, true )
+		);
+
+		// Keep map aligned with selected materials (drop orphans, fill missing with shared days).
+		$shared_days = (int) get_post_meta( $button_id, self::META_ACCESS_DAYS, true );
+		$aligned     = array();
+
+		foreach ( $material_ids as $material_id ) {
+			$aligned[ $material_id ] = array_key_exists( $material_id, $material_access_days )
+				? absint( $material_access_days[ $material_id ] )
+				: $shared_days;
+		}
+
 		return array(
-			'product_name'  => get_post_meta( $button_id, self::META_PRODUCT_NAME, true ),
-			'price'         => get_post_meta( $button_id, self::META_PRICE, true ),
-			'compare_price' => get_post_meta( $button_id, self::META_COMPARE_PRICE, true ),
-			'access_days'   => (int) get_post_meta( $button_id, self::META_ACCESS_DAYS, true ),
-			'material_ids'  => $material_ids,
-			'enabled'       => self::is_enabled( $button_id ),
+			'product_name'          => get_post_meta( $button_id, self::META_PRODUCT_NAME, true ),
+			'price'                 => get_post_meta( $button_id, self::META_PRICE, true ),
+			'compare_price'         => get_post_meta( $button_id, self::META_COMPARE_PRICE, true ),
+			'access_days'           => $shared_days,
+			'access_scope'          => self::normalize_access_scope( get_post_meta( $button_id, self::META_ACCESS_SCOPE, true ) ),
+			'material_access_days'  => $aligned,
+			'material_ids'          => $material_ids,
+			'enabled'               => self::is_enabled( $button_id ),
 		);
 	}
 
@@ -571,17 +780,11 @@ class Art_LMS_Payment_Buttons {
 				}
 			}
 
-			$raw_price = trim( (string) $meta['price'] );
-			$norm      = str_replace( array( ' ', "\xc2\xa0", ',' ), array( '', '', '.' ), $raw_price );
-			$price_out = '' !== $norm && is_numeric( $norm )
-				? (string) (int) round( (float) $norm )
-				: $raw_price;
-
 			$options[] = array(
 				'id'          => $button_id,
 				'title'       => self::get_admin_title( $button_id ),
 				'admin_title' => self::get_admin_title( $button_id ),
-				'price'       => $price_out,
+				'price'       => Art_LMS_Formatting::format_integer_input_value( $meta['price'] ),
 				'materials'   => $materials,
 			);
 		}
@@ -701,17 +904,14 @@ class Art_LMS_Payment_Buttons {
 			return '';
 		}
 
-		$nbsp       = "\xc2\xa0";
-		$normalized = str_replace( array( ' ', $nbsp ), '', $price );
+		$normalized = str_replace( array( ' ', Art_LMS_Formatting::nbsp() ), '', $price );
 		$normalized = str_replace( ',', '.', $normalized );
 
 		if ( ! is_numeric( $normalized ) ) {
-			return $price . $nbsp . '₽';
+			return $price . Art_LMS_Formatting::nbsp() . '₽';
 		}
 
-		$amount = (float) $normalized;
-
-		return number_format( round( $amount ), 0, '.', $nbsp ) . $nbsp . '₽';
+		return Art_LMS_Formatting::format_money( $normalized, 'RUB' );
 	}
 
 	/**
@@ -1061,7 +1261,8 @@ class Art_LMS_Payment_Buttons {
 				continue;
 			}
 
-			$expires_at = self::calculate_expires_at( $meta['access_days'], $user_id, $material_id );
+			$access_days = self::get_access_days_for_material_from_meta( $meta, $material_id );
+			$expires_at  = self::calculate_expires_at( $access_days, $user_id, $material_id );
 
 			Art_LMS_Access::grant(
 				array(
@@ -1514,17 +1715,19 @@ class Art_LMS_Payment_Buttons {
 		}
 
 		if ( 'art_lms_price' === $column ) {
-			echo esc_html( $meta['price'] ? self::format_price( $meta['price'] ) : '—' );
+			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wrap_admin_number escapes.
+			echo $meta['price'] ? Art_LMS_Formatting::wrap_admin_number( self::format_price( $meta['price'] ) ) : esc_html( '—' );
 			return;
 		}
 
 		if ( 'art_lms_access_days' === $column ) {
-			echo esc_html( self::format_access_days_label( $meta['access_days'] ) );
+			echo esc_html( self::format_button_access_summary( $meta ) );
 			return;
 		}
 
 		if ( 'art_lms_materials' === $column ) {
-			echo esc_html( (string) count( $meta['material_ids'] ) );
+			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wrap_admin_number escapes.
+			echo Art_LMS_Formatting::wrap_admin_number( Art_LMS_Formatting::format_integer( count( $meta['material_ids'] ) ) );
 			return;
 		}
 
@@ -1695,6 +1898,32 @@ class Art_LMS_Payment_Buttons {
 			__( 'Срок доступа: %s', 'art-lms' ),
 			self::format_access_days_label( $access_days )
 		);
+	}
+
+	/**
+	 * Checkout access label for a payment button (supports per-material terms).
+	 *
+	 * @param array $meta Button meta from get_meta().
+	 * @return string Empty when all materials are unlimited.
+	 */
+	public static function get_checkout_access_label_for_meta( $meta ) {
+		$meta  = is_array( $meta ) ? $meta : array();
+		$scope = self::normalize_access_scope( $meta['access_scope'] ?? self::ACCESS_SCOPE_SHARED );
+
+		if ( self::ACCESS_SCOPE_PER_MATERIAL === $scope && ! self::material_access_days_are_uniform( $meta ) ) {
+			return __( 'Срок доступа зависит от материала', 'art-lms' );
+		}
+
+		if ( self::ACCESS_SCOPE_PER_MATERIAL === $scope ) {
+			$ids = isset( $meta['material_ids'] ) && is_array( $meta['material_ids'] ) ? $meta['material_ids'] : array();
+			$days = ! empty( $ids )
+				? self::get_access_days_for_material_from_meta( $meta, (int) $ids[0] )
+				: absint( $meta['access_days'] ?? 0 );
+
+			return self::get_checkout_access_label( $days );
+		}
+
+		return self::get_checkout_access_label( (int) ( $meta['access_days'] ?? 0 ) );
 	}
 
 	/**

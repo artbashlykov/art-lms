@@ -226,16 +226,6 @@ class Art_LMS_Material_Lessons {
 					<?php echo self::render_nav( $lesson['index'], $total, 'top' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Built with escaping inside helper. ?>
 
 					<header class="art-lms-course__lesson-header">
-						<p class="art-lms-course__lesson-meta">
-							<?php
-							printf(
-								/* translators: 1: current lesson number, 2: total lessons */
-								esc_html__( 'Урок %1$d из %2$d', 'art-lms' ),
-								(int) $lesson['number'],
-								(int) $total
-							);
-							?>
-						</p>
 						<h2 class="art-lms-course__lesson-title"><?php echo esc_html( $lesson['title'] ); ?></h2>
 					</header>
 

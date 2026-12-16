@@ -4,12 +4,47 @@
 	var cfg = window.artLmsPaymentButtonMetaBox || {};
 	var metaKeys = cfg.metaKeys || {};
 	var REQUIRED_NOTICE_ID = 'art-lms-payment-button-required';
+	var NBSP = '\u00a0';
 	var savedState = '';
 	var allowNavigation = false;
 	var isSubmittingSave = false;
 	var userMadeChanges = false;
 	var paymentButtonEditorInitialized = false;
 	var validationAttempted = false;
+
+	function formatIntegerGrouped(value) {
+		var normalized = String(value == null ? '' : value)
+			.replace(/[\s\u00a0]/g, '')
+			.replace(',', '.');
+
+		if (normalized === '' || isNaN(normalized)) {
+			return value == null ? '' : String(value);
+		}
+
+		var intPart = String(Math.round(Number(normalized)));
+		var sign = '';
+
+		if (intPart.charAt(0) === '-') {
+			sign = '-';
+			intPart = intPart.slice(1);
+		}
+
+		return sign + intPart.replace(/\B(?=(\d{3})+(?!\d))/g, NBSP);
+	}
+
+	function formatNumInput($input) {
+		if (!$input || !$input.length) {
+			return;
+		}
+
+		var raw = $.trim($input.val() || '');
+
+		if (!raw) {
+			return;
+		}
+
+		$input.val(formatIntegerGrouped(raw));
+	}
 
 	function getAllMetaBoxes() {
 		return $('.art-lms-payment-button-meta-box');
@@ -306,6 +341,7 @@
 			accessMode: String(getNamedFieldValue('art_lms_access_mode') || '0'),
 			accessDaysCustom: String(getNamedFieldValue('art_lms_access_days_custom') || '30'),
 			materialIds: getSelectedMaterialIds(),
+			materialAccess: getMaterialAccessState(),
 			enabled: getButtonEnabledState(),
 		});
 	}
@@ -464,23 +500,229 @@
 		});
 	}
 
+	function getAccessScope() {
+		return getNamedFieldValue('art_lms_access_mode') === 'per_material' ? 'per_material' : 'shared';
+	}
+
+	function getSharedAccessDaysSeed() {
+		var $root = getVisibleMetaBox();
+		var stored = parseInt($root.attr('data-shared-access-days') || '0', 10);
+
+		if (!isNaN(stored) && stored >= 0 && getAccessScope() === 'per_material') {
+			return stored;
+		}
+
+		return resolveAccessDaysFromMode(
+			getNamedFieldValue('art_lms_access_mode'),
+			getNamedFieldValue('art_lms_access_days_custom')
+		);
+	}
+
+	function rememberSharedAccessDays() {
+		if (getAccessScope() === 'per_material') {
+			return;
+		}
+
+		var days = resolveAccessDaysFromMode(
+			getNamedFieldValue('art_lms_access_mode'),
+			getNamedFieldValue('art_lms_access_days_custom')
+		);
+
+		getAllMetaBoxes().attr('data-shared-access-days', String(days));
+	}
+
 	function toggleAccessCustomField() {
 		getAllMetaBoxes().each(function () {
 			var $root = $(this);
-			var isCustom = $root.find('.art-lms-access-mode').val() === 'custom';
+			var mode = $root.find('.art-lms-access-mode').val();
+			var isCustom = mode === 'custom';
+			var $wrap = $root.find('.art-lms-access-days-custom-wrap');
 
-			$root.find('.art-lms-access-days-custom-wrap').toggle(isCustom);
+			$wrap.prop('hidden', !isCustom);
+
+			if (isCustom) {
+				$wrap.removeAttr('hidden');
+				$wrap.show();
+			} else {
+				$wrap.attr('hidden', 'hidden');
+				$wrap.hide();
+			}
 		});
 	}
 
-	function resolveAccessDays() {
-		var mode = getNamedFieldValue('art_lms_access_mode');
+	function toggleMaterialAccessCustomField($select) {
+		var $wrap = $select.closest('.art-lms-material-picker__access').find('.art-lms-material-access-custom-wrap');
+		var isCustom = $select.val() === 'custom';
+
+		$wrap.prop('hidden', !isCustom);
+
+		if (isCustom) {
+			$wrap.removeAttr('hidden');
+		} else {
+			$wrap.attr('hidden', 'hidden');
+		}
+	}
+
+	function toggleAccessScopeUi() {
+		var scope = getAccessScope();
+		var isPerMaterial = scope === 'per_material';
+
+		getAllMetaBoxes().each(function () {
+			var $root = $(this);
+
+			$root.attr('data-access-scope', scope);
+			$root.find('.art-lms-access-mode-desc--shared').prop('hidden', isPerMaterial);
+			$root.find('.art-lms-access-mode-desc--per-material').prop('hidden', !isPerMaterial);
+			$root.find('.art-lms-material-picker').toggleClass('is-per-material-access', isPerMaterial);
+		});
+
+		toggleAccessCustomField();
+	}
+
+	function resolveAccessDaysFromMode(mode, custom) {
+		if (mode === 'per_material') {
+			return 0;
+		}
 
 		if (mode === 'custom') {
-			return parseInt(getNamedFieldValue('art_lms_access_days_custom'), 10) || 1;
+			return parseInt(custom, 10) || 1;
 		}
 
 		return parseInt(mode, 10) || 0;
+	}
+
+	function resolveAccessDays() {
+		if (getAccessScope() === 'per_material') {
+			return getSharedAccessDaysSeed();
+		}
+
+		return resolveAccessDaysFromMode(
+			getNamedFieldValue('art_lms_access_mode'),
+			getNamedFieldValue('art_lms_access_days_custom')
+		);
+	}
+
+	function resolveAccessModeFromDays(days) {
+		var presets = cfg.accessPresets || [];
+		var value = String(parseInt(days, 10) || 0);
+		var i;
+
+		for (i = 0; i < presets.length; i++) {
+			if (String(presets[i].value) === value) {
+				return { mode: value, custom: 30 };
+			}
+		}
+
+		return { mode: 'custom', custom: Math.max(1, parseInt(days, 10) || 30) };
+	}
+
+	function getMaterialAccessState() {
+		var state = {};
+		var seen = {};
+
+		$('.art-lms-material-picker__item').each(function () {
+			var $item = $(this);
+			var id = parseInt($item.attr('data-material-id') || $item.data('material-id') || 0, 10) || 0;
+
+			if (!id || seen[id]) {
+				return;
+			}
+
+			seen[id] = true;
+
+			var mode = String($item.find('.art-lms-material-access-mode').val() || '0');
+			var custom = String($item.find('.art-lms-material-access-days-custom').val() || '30');
+
+			state[String(id)] = {
+				mode: mode,
+				custom: custom,
+				days: resolveAccessDaysFromMode(mode, custom),
+			};
+		});
+
+		return state;
+	}
+
+	function getMaterialAccessDaysMap() {
+		var state = getMaterialAccessState();
+		var map = {};
+		var id;
+
+		Object.keys(state).forEach(function (key) {
+			id = parseInt(key, 10) || 0;
+
+			if (id) {
+				map[String(id)] = state[key].days;
+			}
+		});
+
+		return map;
+	}
+
+	function seedMaterialAccessFromShared() {
+		var sharedDays = getSharedAccessDaysSeed();
+		var resolved = resolveAccessModeFromDays(sharedDays);
+
+		$('.art-lms-material-picker__item').each(function () {
+			var $item = $(this);
+			var $select = $item.find('.art-lms-material-access-mode');
+			var $custom = $item.find('.art-lms-material-access-days-custom');
+
+			if (!$select.length) {
+				return;
+			}
+
+			$select.val(resolved.mode);
+			$custom.val(String(resolved.custom));
+			toggleMaterialAccessCustomField($select);
+		});
+	}
+
+	function buildMaterialAccessControls(materialId, days) {
+		var presets = cfg.accessPresets || [];
+		var resolved = resolveAccessModeFromDays(days);
+		var id = String(materialId);
+		var $wrap = $('<span>', { class: 'art-lms-material-picker__access' });
+		var $select = $('<select>', {
+			class: 'art-lms-material-access-mode',
+			name: 'art_lms_material_access_mode[' + id + ']',
+			id: 'art_lms_material_access_mode_' + id,
+		});
+		var $customWrap = $('<span>', { class: 'art-lms-material-access-custom-wrap' });
+		var hintId = 'art_lms_material_access_days_hint_' + id;
+		var $custom = $('<input>', {
+			type: 'number',
+			class: 'small-text art-lms-material-access-days-custom',
+			name: 'art_lms_material_access_days_custom[' + id + ']',
+			id: 'art_lms_material_access_days_custom_' + id,
+			value: String(resolved.custom),
+			min: 1,
+			'aria-describedby': hintId,
+		});
+		var $suffix = $('<span>', {
+			class: 'art-lms-material-access-days-suffix',
+			id: hintId,
+			text: (cfg.strings && cfg.strings.daysSuffix) || 'дн.',
+		});
+
+		presets.forEach(function (preset) {
+			$select.append(
+				$('<option>', {
+					value: String(preset.value),
+					text: preset.label,
+					selected: String(preset.value) === resolved.mode,
+				})
+			);
+		});
+
+		if (resolved.mode !== 'custom') {
+			$customWrap.attr('hidden', 'hidden');
+		}
+
+		$customWrap.append($custom).append($suffix);
+		$wrap.append($select).append($customWrap);
+
+		return $wrap;
 	}
 
 	function getMaterialCatalog() {
@@ -1020,6 +1262,7 @@
 				$('<li class="art-lms-material-picker__item"></li>')
 					.attr('data-material-id', String(id))
 					.append($('<span>', { class: 'art-lms-material-picker__title', text: label }))
+					.append(buildMaterialAccessControls(id, resolveAccessDays()))
 					.append(
 						$('<button>', {
 							type: 'button',
@@ -1045,7 +1288,14 @@
 	}
 
 	function removeMaterial($item) {
-		$item.remove();
+		var id = parseInt($item.attr('data-material-id') || $item.data('material-id') || 0, 10) || 0;
+
+		if (id) {
+			$('.art-lms-material-picker__item[data-material-id="' + id + '"]').remove();
+		} else {
+			$item.remove();
+		}
+
 		refreshMaterialSelectOptions();
 		renderSelectedEmptyState();
 		markUserChanged();
@@ -1069,7 +1319,21 @@
 		}
 
 		if (metaKeys.accessDays) {
-			meta[metaKeys.accessDays] = resolveAccessDays();
+			meta[metaKeys.accessDays] =
+				getAccessScope() === 'per_material'
+					? getSharedAccessDaysSeed()
+					: resolveAccessDaysFromMode(
+							getNamedFieldValue('art_lms_access_mode'),
+							getNamedFieldValue('art_lms_access_days_custom')
+					  );
+		}
+
+		if (metaKeys.accessScope) {
+			meta[metaKeys.accessScope] = getAccessScope();
+		}
+
+		if (metaKeys.materialAccessDays) {
+			meta[metaKeys.materialAccessDays] = getMaterialAccessDaysMap();
 		}
 
 		if (metaKeys.materialIds) {
@@ -1324,6 +1588,7 @@
 		paymentButtonEditorInitialized = true;
 		getSavedState();
 		toggleAccessCustomField();
+		toggleAccessScopeUi();
 		bindMaterialPicker();
 		bindRequiredFieldsValidation();
 		bindPreSavePostFilter();
@@ -1332,9 +1597,75 @@
 		bindSaveStateReset();
 		bindUserChangeTracking();
 		$(document)
+			.off('blur.artLmsNumInput', '.art-lms-num-input')
+			.on('blur.artLmsNumInput', '.art-lms-num-input', function () {
+				formatNumInput($(this));
+				syncMetaFieldAcrossBoxes($(this));
+				pushMetaToEditor();
+			});
+		$('.art-lms-num-input').each(function () {
+			formatNumInput($(this));
+		});
+		$(document)
 			.off('change.artLmsAccessMode', '.art-lms-access-mode')
 			.on('change.artLmsAccessMode', '.art-lms-access-mode', function () {
-				toggleAccessCustomField();
+				var $field = $(this);
+				var $root = $field.closest('.art-lms-payment-button-meta-box');
+				var previousScope = $root.attr('data-access-scope') || 'shared';
+				var nextMode = String($field.val() || '0');
+				var nextScope = nextMode === 'per_material' ? 'per_material' : 'shared';
+				var customDays = getNamedFieldValue('art_lms_access_days_custom');
+
+				syncMetaFieldAcrossBoxes($field);
+
+				if (previousScope !== 'per_material' && nextScope === 'per_material') {
+					seedMaterialAccessFromShared();
+				}
+
+				toggleAccessScopeUi();
+
+				if (nextScope !== 'per_material') {
+					getAllMetaBoxes().attr(
+						'data-shared-access-days',
+						String(resolveAccessDaysFromMode(nextMode, customDays))
+					);
+				}
+
+				pushMetaToEditor();
+				updateRequiredFieldsUi();
+			});
+		$(document)
+			.off('input.artLmsAccessDaysCustom change.artLmsAccessDaysCustom', '[name="art_lms_access_days_custom"]')
+			.on('input.artLmsAccessDaysCustom change.artLmsAccessDaysCustom', '[name="art_lms_access_days_custom"]', function () {
+				if (getAccessScope() === 'per_material') {
+					return;
+				}
+
+				rememberSharedAccessDays();
+			});
+		$(document)
+			.off('change.artLmsMaterialAccessMode', '.art-lms-material-access-mode')
+			.on('change.artLmsMaterialAccessMode', '.art-lms-material-access-mode', function () {
+				var $select = $(this);
+				var name = $select.attr('name');
+				var val = $select.val();
+
+				toggleMaterialAccessCustomField($select);
+
+				if (name) {
+					$('[name="' + name + '"]')
+						.not($select)
+						.each(function () {
+							var $other = $(this);
+
+							if ($other.val() !== val) {
+								$other.val(val);
+							}
+
+							toggleMaterialAccessCustomField($other);
+						});
+				}
+
 				pushMetaToEditor();
 				updateRequiredFieldsUi();
 			});

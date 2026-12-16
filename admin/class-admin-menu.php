@@ -526,13 +526,17 @@ class Art_LMS_Admin_Menu {
 				true
 			);
 
+			$payment_button_editor = Art_LMS_Payment_Buttons::get_payment_button_editor_config();
+
 			wp_localize_script(
 				'art-lms-admin-payment-button-meta-box',
 				'artLmsPaymentButtonMetaBox',
 				array(
-					'metaKeys'          => Art_LMS_Payment_Buttons::get_payment_button_editor_config()['metaKeys'],
-					'requireMaterials'  => Art_LMS_Payment_Buttons::has_available_materials(),
-					'strings'           => array(
+					'metaKeys'             => $payment_button_editor['metaKeys'],
+					'accessPresets'        => $payment_button_editor['accessPresets'],
+					'buttonAccessPresets'  => $payment_button_editor['buttonAccessPresets'],
+					'requireMaterials'     => Art_LMS_Payment_Buttons::has_available_materials(),
+					'strings'          => array(
 						'remove'                => __( 'Удалить', 'art-lms' ),
 						'unsavedChanges'        => __( 'Есть несохранённые изменения. Выйти без сохранения?', 'art-lms' ),
 						'unsavedWarning'        => __( 'Изменения могут быть потеряны.', 'art-lms' ),
@@ -544,8 +548,9 @@ class Art_LMS_Admin_Menu {
 						'copy'                  => __( 'Скопировать', 'art-lms' ),
 						'copied'                => __( 'Скопировано!', 'art-lms' ),
 						'copyFailed'            => __( 'Не удалось скопировать.', 'art-lms' ),
+						'daysSuffix'            => __( 'дн.', 'art-lms' ),
 					),
-					'listUrl'           => Art_LMS_Admin_Payment_Button_Editor::get_list_url(),
+					'listUrl'          => Art_LMS_Admin_Payment_Button_Editor::get_list_url(),
 				)
 			);
 		}

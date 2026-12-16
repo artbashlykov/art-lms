@@ -227,17 +227,74 @@ class Art_LMS_Admin_Payment_Button_Editor {
 	public static function render_meta_box( $post ) {
 		wp_nonce_field( self::NONCE_ACTION, self::NONCE_NAME );
 
-		$meta       = Art_LMS_Payment_Buttons::get_meta( $post->ID );
-		$materials_catalog = Art_LMS_Admin_Payment_Button_Editor::get_materials_catalog();
-		$config     = Art_LMS_Payment_Buttons::get_payment_button_editor_config();
-		$presets    = $config['accessPresets'] ?? array();
-		$access_days = (int) ( $meta['access_days'] ?? 0 );
-		$preset_values = wp_list_pluck( $presets, 'value' );
-		$access_mode   = in_array( (string) $access_days, array_map( 'strval', $preset_values ), true )
-			? (string) $access_days
-			: 'custom';
+		$meta                 = Art_LMS_Payment_Buttons::get_meta( $post->ID );
+		$materials_catalog    = self::get_materials_catalog();
+		$config               = Art_LMS_Payment_Buttons::get_payment_button_editor_config();
+		$presets              = $config['accessPresets'] ?? Art_LMS_Payment_Buttons::get_access_day_presets();
+		$button_access_presets = $config['buttonAccessPresets'] ?? Art_LMS_Payment_Buttons::get_button_access_mode_presets();
+		$access_days          = (int) ( $meta['access_days'] ?? 0 );
+		$access_scope         = Art_LMS_Payment_Buttons::normalize_access_scope( $meta['access_scope'] ?? Art_LMS_Payment_Buttons::ACCESS_SCOPE_SHARED );
+		$day_preset_values    = wp_list_pluck( $presets, 'value' );
+
+		if ( Art_LMS_Payment_Buttons::ACCESS_SCOPE_PER_MATERIAL === $access_scope ) {
+			$access_mode = Art_LMS_Payment_Buttons::ACCESS_SCOPE_PER_MATERIAL;
+		} elseif ( in_array( (string) $access_days, array_map( 'strval', $day_preset_values ), true ) ) {
+			$access_mode = (string) $access_days;
+		} else {
+			$access_mode = 'custom';
+		}
 
 		include ART_LMS_PLUGIN_DIR . 'admin/views/payment-button-meta-box.php';
+	}
+
+	/**
+	 * Resolve preset select value + custom days for an access_days integer.
+	 *
+	 * @param int   $access_days Access days.
+	 * @param array $presets     Preset list from editor config.
+	 * @return array{mode:string,custom:int}
+	 */
+	public static function resolve_access_mode_from_days( $access_days, $presets = null ) {
+		$access_days = absint( $access_days );
+
+		if ( null === $presets ) {
+			$presets = Art_LMS_Payment_Buttons::get_access_day_presets();
+		}
+
+		$preset_values = wp_list_pluck( $presets, 'value' );
+
+		if ( in_array( (string) $access_days, array_map( 'strval', $preset_values ), true ) ) {
+			return array(
+				'mode'   => (string) $access_days,
+				'custom' => 30,
+			);
+		}
+
+		return array(
+			'mode'   => 'custom',
+			'custom' => max( 1, $access_days ),
+		);
+	}
+
+	/**
+	 * Resolve days from posted mode + custom fields.
+	 *
+	 * @param string $mode   Preset value or "custom".
+	 * @param int    $custom Custom days.
+	 * @return int
+	 */
+	public static function resolve_access_days_from_mode( $mode, $custom ) {
+		$mode = sanitize_text_field( (string) $mode );
+
+		if ( Art_LMS_Payment_Buttons::ACCESS_SCOPE_PER_MATERIAL === $mode ) {
+			return 0;
+		}
+
+		if ( 'custom' === $mode ) {
+			return max( 1, absint( $custom ) );
+		}
+
+		return absint( $mode );
 	}
 
 	/**
@@ -286,7 +343,10 @@ class Art_LMS_Admin_Payment_Button_Editor {
 		$price         = isset( $_POST['art_lms_price'] ) ? sanitize_text_field( wp_unslash( $_POST['art_lms_price'] ) ) : '';
 		$access_mode   = isset( $_POST['art_lms_access_mode'] ) ? sanitize_text_field( wp_unslash( $_POST['art_lms_access_mode'] ) ) : '0';
 		$access_custom = isset( $_POST['art_lms_access_days_custom'] ) ? absint( wp_unslash( $_POST['art_lms_access_days_custom'] ) ) : 0;
-		$material_ids = array();
+		$access_scope  = Art_LMS_Payment_Buttons::ACCESS_SCOPE_PER_MATERIAL === $access_mode
+			? Art_LMS_Payment_Buttons::ACCESS_SCOPE_PER_MATERIAL
+			: Art_LMS_Payment_Buttons::ACCESS_SCOPE_SHARED;
+		$material_ids  = array();
 
 		if ( isset( $_POST['art_lms_material_ids'] ) && is_array( $_POST['art_lms_material_ids'] ) ) {
 			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Material IDs are normalized with absint().
@@ -305,16 +365,50 @@ class Art_LMS_Admin_Payment_Button_Editor {
 			return;
 		}
 
-		if ( 'custom' === $access_mode ) {
-			$access_days = max( 1, $access_custom );
+		if ( Art_LMS_Payment_Buttons::ACCESS_SCOPE_PER_MATERIAL === $access_mode ) {
+			// Keep previous shared default for newly added materials while in per-material mode.
+			$access_days = absint( get_post_meta( $post_id, Art_LMS_Payment_Buttons::META_ACCESS_DAYS, true ) );
 		} else {
-			$access_days = absint( $access_mode );
+			$access_days = self::resolve_access_days_from_mode( $access_mode, $access_custom );
+		}
+
+		$material_access_days = array();
+		$raw_material_modes   = array();
+		$raw_material_customs = array();
+
+		if ( isset( $_POST['art_lms_material_access_mode'] ) && is_array( $_POST['art_lms_material_access_mode'] ) ) {
+			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized per key below.
+			$raw_material_modes = wp_unslash( $_POST['art_lms_material_access_mode'] );
+		}
+
+		if ( isset( $_POST['art_lms_material_access_days_custom'] ) && is_array( $_POST['art_lms_material_access_days_custom'] ) ) {
+			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized per key below.
+			$raw_material_customs = wp_unslash( $_POST['art_lms_material_access_days_custom'] );
+		}
+
+		foreach ( $material_ids as $material_id ) {
+			$material_id = absint( $material_id );
+
+			if ( ! $material_id ) {
+				continue;
+			}
+
+			$item_mode   = isset( $raw_material_modes[ $material_id ] )
+				? sanitize_text_field( (string) $raw_material_modes[ $material_id ] )
+				: (string) $access_days;
+			$item_custom = isset( $raw_material_customs[ $material_id ] )
+				? absint( $raw_material_customs[ $material_id ] )
+				: 30;
+
+			$material_access_days[ $material_id ] = self::resolve_access_days_from_mode( $item_mode, $item_custom );
 		}
 
 		update_post_meta( $post_id, Art_LMS_Payment_Buttons::META_PRODUCT_NAME, $product_name );
 		update_post_meta( $post_id, Art_LMS_Payment_Buttons::META_COMPARE_PRICE, $compare_price );
 		update_post_meta( $post_id, Art_LMS_Payment_Buttons::META_PRICE, $price );
 		update_post_meta( $post_id, Art_LMS_Payment_Buttons::META_ACCESS_DAYS, $access_days );
+		update_post_meta( $post_id, Art_LMS_Payment_Buttons::META_ACCESS_SCOPE, $access_scope );
+		update_post_meta( $post_id, Art_LMS_Payment_Buttons::META_MATERIAL_ACCESS_DAYS, $material_access_days );
 		update_post_meta( $post_id, Art_LMS_Payment_Buttons::META_MATERIAL_IDS, $material_ids );
 
 		if ( isset( $_POST['art_lms_button_enabled'] ) ) {

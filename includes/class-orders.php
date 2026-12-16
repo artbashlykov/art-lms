@@ -1240,15 +1240,7 @@ class Art_LMS_Orders {
 	 * @return string
 	 */
 	public static function format_amount( $amount, $currency = 'RUB' ) {
-		$nbsp      = "\xc2\xa0";
-		$formatted = number_format( round( (float) $amount ), 0, '.', $nbsp );
-		$currency  = strtoupper( trim( (string) $currency ) );
-
-		if ( 'RUB' === $currency || '' === $currency ) {
-			return $formatted . $nbsp . '₽';
-		}
-
-		return $formatted . $nbsp . $currency;
+		return Art_LMS_Formatting::format_money( $amount, $currency );
 	}
 
 	/**

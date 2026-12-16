@@ -49,6 +49,7 @@ class Art_LMS_Plugin {
 	 */
 	private function load_dependencies() {
 		require_once ART_LMS_PLUGIN_DIR . 'includes/class-transliteration.php';
+		require_once ART_LMS_PLUGIN_DIR . 'includes/class-formatting.php';
 		require_once ART_LMS_PLUGIN_DIR . 'includes/class-materials.php';
 		require_once ART_LMS_PLUGIN_DIR . 'includes/class-material-lessons.php';
 		require_once ART_LMS_PLUGIN_DIR . 'includes/class-protected-media.php';
@@ -67,6 +68,7 @@ class Art_LMS_Plugin {
 		require_once ART_LMS_PLUGIN_DIR . 'includes/class-checkout.php';
 		require_once ART_LMS_PLUGIN_DIR . 'includes/class-custom-login.php';
 		require_once ART_LMS_PLUGIN_DIR . 'includes/class-custom-password.php';
+		require_once ART_LMS_PLUGIN_DIR . 'includes/class-frontend-seo.php';
 		require_once ART_LMS_PLUGIN_DIR . 'includes/class-cache-control.php';
 		require_once ART_LMS_PLUGIN_DIR . 'includes/abstract-payment-gateway.php';
 		require_once ART_LMS_PLUGIN_DIR . 'includes/gateways/class-gateway-test.php';
@@ -124,6 +126,7 @@ class Art_LMS_Plugin {
 		Art_LMS_Checkout::init();
 		Art_LMS_Custom_Login::init();
 		Art_LMS_Custom_Password::init();
+		Art_LMS_Frontend_Seo::init();
 		Art_LMS_Cache_Control::init();
 		Art_LMS_Materials::init();
 		Art_LMS_Protected_Media::init();

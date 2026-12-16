@@ -1,3 +1,21 @@
+/* Grouped numbers (1 000) must stay on one line everywhere in admin. */
+.art-lms-num,
+.art-lms-order-view-amount,
+.art-lms-statistics-kpi__value,
+.art-lms-statistics-funnel__count,
+.art-lms-statistics-funnel__share,
+.art-lms-statistics-chart__tooltip,
+.art-lms-orders-table .column-amount,
+.post-type-art_lms_pay_button .column-art_lms_price,
+.post-type-art_lms_pay_button .column-art_lms_materials {
+	white-space: nowrap;
+}
+
+.art-lms-num-input {
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
 .art-lms-admin .art-lms-empty-state {
 	margin-top: 1.5rem;
 	padding: 2rem;
@@ -1990,12 +2008,52 @@ body.admin-color-light #adminmenu li.art-lms-admin-menu-stats-start.wp-has-curre
 	min-width: 0;
 }
 
+.post-type-art_lms_pay_button .art-lms-material-picker__access {
+	display: none;
+	flex: 0 1 auto;
+	flex-wrap: wrap;
+	gap: 6px;
+	align-items: center;
+	max-width: 100%;
+}
+
+.post-type-art_lms_pay_button .art-lms-material-picker.is-per-material-access .art-lms-material-picker__access {
+	display: inline-flex;
+}
+
+.post-type-art_lms_pay_button .art-lms-material-access-mode {
+	max-width: 180px;
+}
+
+.post-type-art_lms_pay_button .art-lms-material-access-custom-wrap {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+}
+
+.post-type-art_lms_pay_button .art-lms-material-access-custom-wrap[hidden] {
+	display: none !important;
+}
+
+.post-type-art_lms_pay_button .art-lms-material-access-days-suffix {
+	color: #646970;
+	font-size: 12px;
+	line-height: 1.2;
+	white-space: nowrap;
+}
+
 .post-type-art_lms_pay_button .art-lms-material-picker__remove {
 	color: #b32d2e;
+	margin-left: auto;
 }
 
 .post-type-art_lms_pay_button .art-lms-access-days-custom-wrap {
 	margin: 8px 0 0;
+}
+
+.post-type-art_lms_pay_button .art-lms-access-mode-desc[hidden],
+.post-type-art_lms_pay_button .art-lms-access-days-custom-wrap[hidden] {
+	display: none !important;
 }
 
 .post-type-art_lms_pay_button .art-lms-payment-button-shortcode code {
@@ -3322,6 +3380,16 @@ body.admin-color-light #adminmenu li.art-lms-admin-menu-stats-start.wp-has-curre
 		max-width: 100% !important;
 		min-width: 0 !important;
 		box-sizing: border-box !important;
+	}
+
+	.post-type-art_lms_pay_button .art-lms-material-picker.is-per-material-access .art-lms-material-picker__item {
+		align-items: flex-start;
+	}
+
+	.post-type-art_lms_pay_button .art-lms-material-picker.is-per-material-access .art-lms-material-picker__access,
+	.post-type-art_lms_pay_button .art-lms-material-access-mode {
+		width: 100%;
+		max-width: 100%;
 	}
 
 	.post-type-art_lms_pay_button .art-lms-payment-button-toolbar {

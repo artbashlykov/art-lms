@@ -129,13 +129,9 @@ $can_change_product = $is_new || Art_LMS_Orders::STATUS_PAID !== $order['status'
 					<th scope="row"><label for="art_lms_order_amount"><?php esc_html_e( 'Сумма (₽)', 'art-lms' ); ?></label></th>
 					<td>
 						<?php
-						$order_amount_display = (string) ( $order['amount'] ?? '' );
-						$order_amount_norm    = str_replace( array( ' ', "\xc2\xa0", ',' ), array( '', '', '.' ), $order_amount_display );
-						if ( '' !== $order_amount_norm && is_numeric( $order_amount_norm ) ) {
-							$order_amount_display = (string) (int) round( (float) $order_amount_norm );
-						}
+						$order_amount_display = Art_LMS_Formatting::format_integer_input_value( $order['amount'] ?? '' );
 						?>
-						<input type="text" inputmode="numeric" name="amount" id="art_lms_order_amount" class="regular-text" value="<?php echo esc_attr( $order_amount_display ); ?>" required autocomplete="off">
+						<input type="text" inputmode="numeric" name="amount" id="art_lms_order_amount" class="regular-text art-lms-num-input" value="<?php echo esc_attr( $order_amount_display ); ?>" required autocomplete="off">
 					</td>
 				</tr>
 				<tr>

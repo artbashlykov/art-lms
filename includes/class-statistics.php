@@ -168,7 +168,7 @@ class Art_LMS_Statistics {
 			array(
 				'key'   => 'paid_orders',
 				'label' => __( 'Оплаченных заказов', 'art-lms' ),
-				'value' => number_format_i18n( $paid_count ),
+				'value' => Art_LMS_Formatting::format_integer( $paid_count ),
 			),
 			array(
 				'key'   => 'average_check',
@@ -178,7 +178,7 @@ class Art_LMS_Statistics {
 			array(
 				'key'   => 'new_buyers',
 				'label' => __( 'Новых покупателей', 'art-lms' ),
-				'value' => number_format_i18n( $new_buyers ),
+				'value' => Art_LMS_Formatting::format_integer( $new_buyers ),
 			),
 		);
 	}
@@ -587,14 +587,7 @@ class Art_LMS_Statistics {
 	 * @return string
 	 */
 	public static function format_money( $amount, $currency = 'RUB' ) {
-		$nbsp      = "\xc2\xa0";
-		$formatted = number_format( round( (float) $amount ), 0, '.', $nbsp );
-
-		if ( 'RUB' === strtoupper( $currency ) ) {
-			return $formatted . $nbsp . '₽';
-		}
-
-		return trim( $formatted . $nbsp . strtoupper( $currency ) );
+		return Art_LMS_Formatting::format_money( $amount, $currency );
 	}
 
 	/**

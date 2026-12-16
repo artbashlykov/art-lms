@@ -546,6 +546,11 @@ class Art_LMS_Materials {
 			return;
 		}
 
+		// Link-preview bots need title/OG without access; do not redirect them to login/blog.
+		if ( Art_LMS_Frontend_Seo::maybe_serve_material_preview_for_crawler( $material_id ) ) {
+			return;
+		}
+
 		$material_url  = self::get_url( $material_id );
 		$access_denied = is_user_logged_in();
 
