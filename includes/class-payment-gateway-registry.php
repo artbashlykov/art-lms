@@ -37,7 +37,6 @@ class Art_LMS_Payment_Gateway_Registry {
 			'yoomoney',
 			'prodamus',
 			'yookassa',
-			'plisio',
 		);
 	}
 
@@ -92,7 +91,6 @@ class Art_LMS_Payment_Gateway_Registry {
 		self::register( new Art_LMS_Gateway_Yoomoney() );
 		self::register( new Art_LMS_Gateway_Prodamus() );
 		self::register( new Art_LMS_Gateway_Yookassa() );
-		self::register( new Art_LMS_Gateway_Plisio() );
 
 		/**
 		 * Register additional payment gateways.
@@ -203,7 +201,6 @@ class Art_LMS_Payment_Gateway_Registry {
 		$urls = array(
 			'prodamus' => 'https://connect.prodamus.ru/?ref=ARTOUT&c=Rv1',
 			'yookassa' => 'https://yookassa.ru/joinups/?source=artbashlykov',
-			'plisio'   => 'https://plisio.net/account/signup?ref=313636',
 		);
 
 		/**
@@ -239,7 +236,6 @@ class Art_LMS_Payment_Gateway_Registry {
 			'prodamus' => 'https://docs.artbashlykov.ru/art_doc/art-lms/priem-platezhey-platezhnye-shlyuzy/prodamus/',
 			'yookassa' => 'https://docs.artbashlykov.ru/art_doc/art-lms/priem-platezhey-platezhnye-shlyuzy/yukassa/',
 			'yoomoney' => 'https://docs.artbashlykov.ru/art_doc/art-lms/priem-platezhey-platezhnye-shlyuzy/yumani-dlya-fizlits-i-samozanyatyh/',
-			'plisio'   => 'https://docs.artbashlykov.ru/art_doc/art-lms/priem-platezhey-platezhnye-shlyuzy/plisio-kripto-shlyuz/',
 		);
 
 		/**

@@ -75,7 +75,6 @@ class Art_LMS_Plugin {
 		require_once ART_LMS_PLUGIN_DIR . 'includes/gateways/class-gateway-yoomoney.php';
 		require_once ART_LMS_PLUGIN_DIR . 'includes/gateways/class-gateway-yookassa.php';
 		require_once ART_LMS_PLUGIN_DIR . 'includes/gateways/class-gateway-prodamus.php';
-		require_once ART_LMS_PLUGIN_DIR . 'includes/gateways/class-gateway-plisio.php';
 		require_once ART_LMS_PLUGIN_DIR . 'includes/class-payment-gateway-registry.php';
 		require_once ART_LMS_PLUGIN_DIR . 'includes/class-payment-status.php';
 		require_once ART_LMS_PLUGIN_DIR . 'includes/class-notifications.php';

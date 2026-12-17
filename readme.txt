@@ -4,7 +4,7 @@ Tags: lms, elearning, payments, digital products, checkout
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.18.23
+Stable tag: 2.18.24
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -38,7 +38,6 @@ Supported payment gateways:
 * **YooKassa** — payments are processed on YooKassa servers. See [YooKassa privacy policy](https://yookassa.ru/legal).
 * **YooMoney** — payments are processed on YooMoney servers. See [YooMoney terms](https://yoomoney.ru/page?id=525652).
 * **Prodamus** — payments are processed on Prodamus servers. See [Prodamus website](https://prodamus.ru/).
-* **Plisio** — cryptocurrency payments are processed on Plisio servers. See [Plisio website](https://plisio.net/).
 
 The plugin also includes a **Test** gateway for development; it does not contact external payment services.
 
@@ -72,10 +71,6 @@ Files embedded in LMS materials are served through a protected download route an
 
 Payment provider refunds and chargebacks are not processed automatically. If an order must be revoked, change the order status in the ART LMS admin area to refunded or cancelled; access will be removed accordingly.
 
-= What about Plisio crypto payments? =
-
-Plisio may send a `mismatch` status when the paid amount is within the tolerance configured in your Plisio account (for example after exchange-rate movement). ART LMS accepts `completed` and `mismatch` callbacks after signature verification. If `source_amount` is present in the callback, it is compared with the order total.
-
 = Does the plugin send email? =
 
 Yes. Order and access notifications are sent using the WordPress `wp_mail()` function and your site's mail configuration (SMTP plugin, hosting mail service, etc.). Email content is defined in the plugin settings.
@@ -89,6 +84,9 @@ When a customer completes checkout with a live payment gateway enabled, the plug
 By default, no. If you enable **Delete all plugin data when uninstalling ART LMS** in the general plugin settings and then delete the plugin from the Plugins screen, the plugin removes its custom database tables, settings, materials, payment buttons, order/access records, plugin-specific user meta, and the `art_lms_customer` role. WordPress pages you selected in the settings are not deleted.
 
 == Changelog ==
+
+= 2.18.24 =
+* Payments: remove Plisio crypto gateway (service unavailable); existing Plisio orders keep a readable label in admin.
 
 = 2.18.23 =
 * Checkout: hide access-period line when payment button uses per-material access terms.

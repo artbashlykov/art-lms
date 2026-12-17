@@ -1580,7 +1580,12 @@ class Art_LMS_Orders {
 			return (string) ( $meta['title'] ?? $gateway_id );
 		}
 
-		return $gateway_id;
+		// Labels for removed built-in gateways (historical orders).
+		$legacy = array(
+			'plisio' => __( 'Plisio (криптовалюта)', 'art-lms' ),
+		);
+
+		return $legacy[ $gateway_id ] ?? $gateway_id;
 	}
 
 	/**

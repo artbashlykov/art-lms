@@ -21,6 +21,7 @@ class Art_LMS_Settings {
 	const OPTION_MIGRATED              = 'art_lms_settings_migrated';
 	const OPTION_DELETE_DATA_ON_UNINSTALL = 'art_lms_delete_data_on_uninstall';
 	const GATEWAY_ORDER_VERSION           = 'builtin-v1';
+	const REMOVE_PLISIO_VERSION             = 'remove-plisio-v1';
 	const PASSWORD_RESET_EMAIL_BODY_VERSION = 'no-login-line-v1';
 	const PASSWORD_PAGE_TEXTS_VERSION       = 'email-only-v1';
 	const PURCHASE_EMAIL_BODY_VERSION       = 'login-blank-line-v1';
@@ -38,6 +39,7 @@ class Art_LMS_Settings {
 	public static function init() {
 		add_action( 'init', array( __CLASS__, 'bootstrap_settings' ), 5 );
 		add_action( 'init', array( __CLASS__, 'maybe_migrate_gateway_order' ), 6 );
+		add_action( 'init', array( __CLASS__, 'maybe_migrate_remove_plisio' ), 6 );
 		add_action( 'init', array( __CLASS__, 'maybe_migrate_password_reset_email_body' ), 7 );
 		add_action( 'init', array( __CLASS__, 'maybe_migrate_password_page_texts' ), 8 );
 		add_action( 'init', array( __CLASS__, 'maybe_migrate_purchase_email_body' ), 9 );
@@ -3146,6 +3148,59 @@ class Art_LMS_Settings {
 		}
 
 		update_option( 'art_lms_gateway_order_version', self::GATEWAY_ORDER_VERSION, false );
+	}
+
+	/**
+	 * Strip removed Plisio gateway leftovers from saved payment settings once.
+	 */
+	public static function maybe_migrate_remove_plisio() {
+		if ( get_option( 'art_lms_remove_plisio_version', '' ) === self::REMOVE_PLISIO_VERSION ) {
+			return;
+		}
+
+		$payment = get_option( self::OPTION_PAYMENT, false );
+
+		if ( false !== $payment && is_array( $payment ) ) {
+			$changed = false;
+
+			if ( isset( $payment['gateways'] ) && is_array( $payment['gateways'] ) && isset( $payment['gateways']['plisio'] ) ) {
+				unset( $payment['gateways']['plisio'] );
+				$changed = true;
+			}
+
+			if ( isset( $payment['gateway_order'] ) && is_array( $payment['gateway_order'] ) ) {
+				$filtered = array_values(
+					array_filter(
+						$payment['gateway_order'],
+						static function ( $gateway_id ) {
+							return 'plisio' !== sanitize_key( (string) $gateway_id );
+						}
+					)
+				);
+
+				if ( $filtered !== $payment['gateway_order'] ) {
+					$payment['gateway_order'] = $filtered;
+					$changed                  = true;
+				}
+			}
+
+			foreach ( array( 'default_gateway', 'active_gateway' ) as $key ) {
+				if ( isset( $payment[ $key ] ) && 'plisio' === sanitize_key( (string) $payment[ $key ] ) ) {
+					$payment[ $key ] = '';
+					$changed         = true;
+				}
+			}
+
+			if ( $changed ) {
+				$payment['gateway_order'] = Art_LMS_Payment_Gateway_Registry::sort_gateway_ids(
+					is_array( $payment['gateway_order'] ?? null ) ? $payment['gateway_order'] : array()
+				);
+				update_option( self::OPTION_PAYMENT, $payment, false );
+				unset( self::$cache[ self::OPTION_PAYMENT ] );
+			}
+		}
+
+		update_option( 'art_lms_remove_plisio_version', self::REMOVE_PLISIO_VERSION, false );
 	}
 
 	/**
