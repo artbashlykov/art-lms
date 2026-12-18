@@ -4,7 +4,7 @@ Tags: lms, elearning, payments, digital products, checkout
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.18.24
+Stable tag: 2.18.25
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -84,6 +84,10 @@ When a customer completes checkout with a live payment gateway enabled, the plug
 By default, no. If you enable **Delete all plugin data when uninstalling ART LMS** in the general plugin settings and then delete the plugin from the Plugins screen, the plugin removes its custom database tables, settings, materials, payment buttons, order/access records, plugin-specific user meta, and the `art_lms_customer` role. WordPress pages you selected in the settings are not deleted.
 
 == Changelog ==
+
+= 2.18.25 =
+* Payments: make mark_paid idempotent for duplicate webhooks and auto-cancelled sibling orders (no more "Unable to mark paid" 500).
+* Admin: grey pill style for cancelled order status.
 
 = 2.18.24 =
 * Payments: remove Plisio crypto gateway (service unavailable); existing Plisio orders keep a readable label in admin.

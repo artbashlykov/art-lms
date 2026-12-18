@@ -821,14 +821,18 @@ class Art_LMS_Orders {
 	/**
 	 * Mark order as paid.
 	 *
-	 * @param int    $order_id     Order ID.
-	 * @param array  $payment_data Payment notification data.
+	 * Idempotent for gateways: already-paid orders and lost races against a sibling
+	 * payment / duplicate webhook return true so providers stop retrying with HTTP 500.
+	 *
+	 * @param int   $order_id     Order ID.
+	 * @param array $payment_data Payment notification data.
 	 * @return bool
 	 */
 	public static function mark_paid( $order_id, $payment_data = array() ) {
 		global $wpdb;
 
-		$order = self::get( $order_id );
+		$order_id = absint( $order_id );
+		$order    = self::get( $order_id );
 
 		if ( ! $order ) {
 			return false;
@@ -843,8 +847,9 @@ class Art_LMS_Orders {
 			}
 		}
 
+		// Already paid: success for the gateway, do not re-grant or re-email.
 		if ( self::STATUS_PAID === $order->status ) {
-			return false;
+			return true;
 		}
 
 		// Pending = normal checkout; cancelled = possible late pay on an auto-cancelled duplicate.
@@ -908,7 +913,7 @@ class Art_LMS_Orders {
 			self::table_name(),
 			$update,
 			array(
-				'id'     => absint( $order_id ),
+				'id'     => $order_id,
 				'status' => $from_status,
 			),
 			$formats,
@@ -916,7 +921,7 @@ class Art_LMS_Orders {
 		);
 
 		if ( false === $result || 0 === $result ) {
-			return false;
+			return self::resolve_mark_paid_race( $order_id, $from_status, $payment_data );
 		}
 
 		$order = self::get( $order_id );
@@ -945,6 +950,42 @@ class Art_LMS_Orders {
 		}
 
 		return true;
+	}
+
+	/**
+	 * Recover when optimistic status lock misses (parallel webhook or sibling auto-cancel).
+	 *
+	 * @param int                  $order_id     Order ID.
+	 * @param string               $from_status  Status used in the failed UPDATE WHERE clause.
+	 * @param array<string, mixed> $payment_data Payment notification data.
+	 * @return bool
+	 */
+	private static function resolve_mark_paid_race( $order_id, $from_status, array $payment_data ) {
+		$fresh = self::get( $order_id );
+
+		if ( ! $fresh ) {
+			return false;
+		}
+
+		if ( self::STATUS_PAID === $fresh->status ) {
+			return true;
+		}
+
+		if ( self::STATUS_CANCELLED === $fresh->status ) {
+			if ( self::buyer_has_other_paid_order_for_product( $fresh ) ) {
+				return true;
+			}
+
+			/*
+			 * Sibling cancel flipped pending→cancelled between our read and UPDATE.
+			 * Retry once from cancelled so a sole surviving payment still grants access.
+			 */
+			if ( self::STATUS_PENDING === $from_status ) {
+				return self::mark_paid( $order_id, $payment_data );
+			}
+		}
+
+		return false;
 	}
 
 	/**
