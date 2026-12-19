@@ -339,8 +339,8 @@ class Art_LMS_Admin_Payment_Button_Editor {
 		}
 
 		$product_name  = isset( $_POST['art_lms_product_name'] ) ? sanitize_text_field( wp_unslash( $_POST['art_lms_product_name'] ) ) : '';
-		$compare_price = isset( $_POST['art_lms_compare_price'] ) ? sanitize_text_field( wp_unslash( $_POST['art_lms_compare_price'] ) ) : '';
-		$price         = isset( $_POST['art_lms_price'] ) ? sanitize_text_field( wp_unslash( $_POST['art_lms_price'] ) ) : '';
+		$compare_price = isset( $_POST['art_lms_compare_price'] ) ? Art_LMS_Formatting::normalize_price_for_storage( sanitize_text_field( wp_unslash( $_POST['art_lms_compare_price'] ) ) ) : '';
+		$price         = isset( $_POST['art_lms_price'] ) ? Art_LMS_Formatting::normalize_price_for_storage( sanitize_text_field( wp_unslash( $_POST['art_lms_price'] ) ) ) : '';
 		$access_mode   = isset( $_POST['art_lms_access_mode'] ) ? sanitize_text_field( wp_unslash( $_POST['art_lms_access_mode'] ) ) : '0';
 		$access_custom = isset( $_POST['art_lms_access_days_custom'] ) ? absint( wp_unslash( $_POST['art_lms_access_days_custom'] ) ) : 0;
 		$access_scope  = Art_LMS_Payment_Buttons::ACCESS_SCOPE_PER_MATERIAL === $access_mode

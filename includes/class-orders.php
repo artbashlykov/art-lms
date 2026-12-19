@@ -472,7 +472,7 @@ class Art_LMS_Orders {
 			'name'                   => sanitize_text_field( $data['name'] ),
 			'phone'                  => sanitize_text_field( $data['phone'] ),
 			'form_data'              => is_string( $data['form_data'] ?? '' ) ? $data['form_data'] : '',
-			'amount'                 => floatval( $data['amount'] ),
+			'amount'                 => Art_LMS_Formatting::parse_amount( $data['amount'] ),
 			'currency'               => sanitize_text_field( $data['currency'] ),
 			'status'                 => sanitize_text_field( $data['status'] ),
 			'payment_label'          => sanitize_text_field( $data['payment_label'] ),
@@ -675,7 +675,7 @@ class Art_LMS_Orders {
 	public static function create_checkout_order( $button_id, array $data ) {
 		$button_id = absint( $button_id );
 		$button_meta = Art_LMS_Payment_Buttons::get_meta( $button_id );
-		$amount      = floatval( $button_meta['price'] ?? 0 );
+		$amount      = Art_LMS_Formatting::parse_amount( $button_meta['price'] ?? 0 );
 
 		if ( $amount <= 0 ) {
 			return new WP_Error(
@@ -1679,7 +1679,7 @@ class Art_LMS_Orders {
 		$product_id     = absint( $data['product_id'] ?? 0 );
 		$mark_paid      = ( $data['mark_as_paid'] ?? 'no' ) === 'yes';
 		$send_email     = ( $data['send_email'] ?? 'no' ) === 'yes';
-		$amount         = ( isset( $data['amount'] ) && '' !== $data['amount'] ) ? floatval( $data['amount'] ) : 0;
+		$amount         = ( isset( $data['amount'] ) && '' !== $data['amount'] ) ? Art_LMS_Formatting::parse_amount( $data['amount'] ) : 0;
 
 		$button_check = Art_LMS_Payment_Buttons::validate_order_form_button( $product_id );
 
@@ -1690,7 +1690,7 @@ class Art_LMS_Orders {
 		$button_meta = Art_LMS_Payment_Buttons::get_meta( $product_id );
 
 		if ( $amount <= 0 && '' !== trim( (string) $button_meta['price'] ) ) {
-			$amount = floatval( $button_meta['price'] );
+			$amount = Art_LMS_Formatting::parse_amount( $button_meta['price'] );
 		}
 
 		if ( $amount <= 0 ) {
@@ -1862,7 +1862,7 @@ class Art_LMS_Orders {
 			}
 		}
 
-		$amount = ( isset( $data['amount'] ) && '' !== $data['amount'] ) ? floatval( $data['amount'] ) : floatval( $order->amount );
+		$amount = ( isset( $data['amount'] ) && '' !== $data['amount'] ) ? Art_LMS_Formatting::parse_amount( $data['amount'] ) : Art_LMS_Formatting::parse_amount( $order->amount );
 
 		if ( $amount <= 0 ) {
 			return new WP_Error( 'invalid_amount', __( 'Укажите сумму заказа.', 'art-lms' ) );

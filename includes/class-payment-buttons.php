@@ -151,16 +151,22 @@ class Art_LMS_Payment_Buttons {
 		);
 
 		foreach ( $string_meta as $meta_key ) {
+			$args = array(
+				'show_in_rest'  => true,
+				'single'        => true,
+				'type'          => 'string',
+				'default'       => '',
+				'auth_callback' => array( __CLASS__, 'meta_auth_callback' ),
+			);
+
+			if ( in_array( $meta_key, array( self::META_PRICE, self::META_COMPARE_PRICE ), true ) ) {
+				$args['sanitize_callback'] = array( 'Art_LMS_Formatting', 'normalize_price_for_storage' );
+			}
+
 			register_post_meta(
 				self::POST_TYPE,
 				$meta_key,
-				array(
-					'show_in_rest'  => true,
-					'single'        => true,
-					'type'          => 'string',
-					'default'       => '',
-					'auth_callback' => array( __CLASS__, 'meta_auth_callback' ),
-				)
+				$args
 			);
 		}
 
@@ -904,11 +910,10 @@ class Art_LMS_Payment_Buttons {
 			return '';
 		}
 
-		$normalized = str_replace( array( ' ', Art_LMS_Formatting::nbsp() ), '', $price );
-		$normalized = str_replace( ',', '.', $normalized );
+		$normalized = Art_LMS_Formatting::normalize_numeric_string( $price );
 
 		if ( ! is_numeric( $normalized ) ) {
-			return $price . Art_LMS_Formatting::nbsp() . '₽';
+			return $price . ' ₽';
 		}
 
 		return Art_LMS_Formatting::format_money( $normalized, 'RUB' );

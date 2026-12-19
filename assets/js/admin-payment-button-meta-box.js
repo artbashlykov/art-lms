@@ -4,7 +4,6 @@
 	var cfg = window.artLmsPaymentButtonMetaBox || {};
 	var metaKeys = cfg.metaKeys || {};
 	var REQUIRED_NOTICE_ID = 'art-lms-payment-button-required';
-	var NBSP = '\u00a0';
 	var savedState = '';
 	var allowNavigation = false;
 	var isSubmittingSave = false;
@@ -12,7 +11,7 @@
 	var paymentButtonEditorInitialized = false;
 	var validationAttempted = false;
 
-	function formatIntegerGrouped(value) {
+	function normalizeIntegerInput(value) {
 		var normalized = String(value == null ? '' : value)
 			.replace(/[\s\u00a0]/g, '')
 			.replace(',', '.');
@@ -21,15 +20,7 @@
 			return value == null ? '' : String(value);
 		}
 
-		var intPart = String(Math.round(Number(normalized)));
-		var sign = '';
-
-		if (intPart.charAt(0) === '-') {
-			sign = '-';
-			intPart = intPart.slice(1);
-		}
-
-		return sign + intPart.replace(/\B(?=(\d{3})+(?!\d))/g, NBSP);
+		return String(Math.round(Number(normalized)));
 	}
 
 	function formatNumInput($input) {
@@ -43,7 +34,7 @@
 			return;
 		}
 
-		$input.val(formatIntegerGrouped(raw));
+		$input.val(normalizeIntegerInput(raw));
 	}
 
 	function getAllMetaBoxes() {

@@ -2,9 +2,8 @@
 	'use strict';
 
 	var paymentButtons = (window.artLmsAdminOrder && artLmsAdminOrder.paymentButtons) || [];
-	var NBSP = '\u00a0';
 
-	function formatIntegerGrouped(value) {
+	function normalizeIntegerInput(value) {
 		var normalized = String(value == null ? '' : value)
 			.replace(/[\s\u00a0]/g, '')
 			.replace(',', '.');
@@ -13,15 +12,7 @@
 			return value == null ? '' : String(value);
 		}
 
-		var intPart = String(Math.round(Number(normalized)));
-		var sign = '';
-
-		if (intPart.charAt(0) === '-') {
-			sign = '-';
-			intPart = intPart.slice(1);
-		}
-
-		return sign + intPart.replace(/\B(?=(\d{3})+(?!\d))/g, NBSP);
+		return String(Math.round(Number(normalized)));
 	}
 
 	function formatNumInput($input) {
@@ -35,7 +26,7 @@
 			return;
 		}
 
-		$input.val(formatIntegerGrouped(raw));
+		$input.val(normalizeIntegerInput(raw));
 	}
 
 	function setStatus($status, message, type) {
@@ -96,7 +87,7 @@
 		}
 
 		if (settings.forceAmount || !$.trim($amount.val())) {
-			$amount.val(formatIntegerGrouped(button.price));
+			$amount.val(normalizeIntegerInput(button.price));
 		}
 	}
 
