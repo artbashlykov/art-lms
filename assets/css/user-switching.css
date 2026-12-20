@@ -9,11 +9,15 @@
 	align-items: center;
 	justify-content: center;
 	gap: 12px;
+	box-sizing: border-box;
 	padding: 10px 16px;
+	padding: 10px max(16px, env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
 	background: #1d2327;
 	color: #f0f0f1;
 	font-size: 13px;
 	line-height: 1.4;
+	text-align: center;
+	overflow-wrap: anywhere;
 	box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.2);
 }
 
@@ -44,4 +48,17 @@
 
 body.art-lms-is-switched {
 	padding-bottom: 52px;
+	padding-bottom: var(--art-lms-switch-bar-h, calc(52px + env(safe-area-inset-bottom)));
+}
+
+@media (max-width: 782px) {
+	.art-lms-switch-back-bar {
+		gap: 8px 12px;
+		font-size: 14px;
+	}
+
+	.art-lms-switch-back-bar__link {
+		min-height: 40px;
+		padding: 8px 16px;
+	}
 }

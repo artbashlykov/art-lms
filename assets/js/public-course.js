@@ -119,7 +119,10 @@
 			});
 		}
 
-		function showToc() {
+		/**
+		 * @param {boolean} [scroll=true] False on first render: keep page title and "back" link in view.
+		 */
+		function showToc(scroll) {
 			root.setAttribute('data-view', 'toc');
 			root.setAttribute('data-lesson', '0');
 			tocScreen.hidden = false;
@@ -130,7 +133,10 @@
 			});
 
 			setHash('toc', 0);
-			tocScreen.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+			if (scroll !== false) {
+				tocScreen.scrollIntoView({ behavior: 'smooth', block: 'start' });
+			}
 		}
 
 		function showLesson(index) {
@@ -227,7 +233,7 @@
 		if (initial.view === 'lesson') {
 			showLesson(initial.index);
 		} else {
-			showToc();
+			showToc(false);
 		}
 	}
 

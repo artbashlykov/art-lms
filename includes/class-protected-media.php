@@ -652,19 +652,131 @@ class Art_LMS_Protected_Media {
 			);
 		}
 
-		$mime = get_post_mime_type( $attachment_id );
+		$mime  = get_post_mime_type( $attachment_id );
+		$size  = (int) filesize( $path );
+		$range = self::parse_byte_range( $size );
+
+		if ( false === $range ) {
+			status_header( 416 );
+			header( 'Content-Range: bytes */' . $size );
+			exit;
+		}
 
 		nocache_headers();
+
+		// iOS Safari plays <video>/<audio> only when the server honours byte ranges.
+		header( 'Accept-Ranges: bytes' );
 
 		if ( $mime ) {
 			header( 'Content-Type: ' . $mime );
 		}
 
 		header( 'Content-Disposition: inline; filename="' . sanitize_file_name( wp_basename( $path ) ) . '"' );
-		header( 'Content-Length: ' . (string) filesize( $path ) );
 
-		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_readfile -- Binary file streaming.
-		readfile( $path );
+		list( $start, $end, $is_partial ) = $range;
+
+		$length = $end - $start + 1;
+
+		if ( $is_partial ) {
+			status_header( 206 );
+			header( 'Content-Range: bytes ' . $start . '-' . $end . '/' . $size );
+		}
+
+		header( 'Content-Length: ' . (string) $length );
+
+		$method = isset( $_SERVER['REQUEST_METHOD'] ) ? strtoupper( sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) ) : 'GET';
+
+		if ( 'HEAD' === $method || $length < 1 ) {
+			exit;
+		}
+
+		self::stream_file_range( $path, $start, $length );
 		exit;
+	}
+
+	/**
+	 * Parse a single "Range: bytes=…" request header.
+	 *
+	 * @param int $size File size in bytes.
+	 * @return array{0:int,1:int,2:bool}|false [start, end, is_partial] or false when unsatisfiable.
+	 */
+	private static function parse_byte_range( $size ) {
+		$full = array( 0, max( 0, $size - 1 ), false );
+
+		if ( empty( $_SERVER['HTTP_RANGE'] ) || $size < 1 ) {
+			return $full;
+		}
+
+		$header = trim( sanitize_text_field( wp_unslash( $_SERVER['HTTP_RANGE'] ) ) );
+
+		// Multiple ranges are not supported: fall back to the whole file.
+		if ( ! preg_match( '/^bytes=(\d*)-(\d*)$/', $header, $matches ) ) {
+			return $full;
+		}
+
+		if ( '' === $matches[1] && '' === $matches[2] ) {
+			return false;
+		}
+
+		if ( '' === $matches[1] ) {
+			$suffix = (int) $matches[2];
+
+			if ( $suffix < 1 ) {
+				return false;
+			}
+
+			return array( max( 0, $size - $suffix ), $size - 1, true );
+		}
+
+		$start = (int) $matches[1];
+		$end   = '' === $matches[2] ? $size - 1 : min( (int) $matches[2], $size - 1 );
+
+		if ( $start >= $size || $start > $end ) {
+			return false;
+		}
+
+		return array( $start, $end, true );
+	}
+
+	/**
+	 * Send part of a file to the browser in chunks.
+	 *
+	 * @param string $path   Absolute file path.
+	 * @param int    $start  First byte.
+	 * @param int    $length Number of bytes.
+	 */
+	private static function stream_file_range( $path, $start, $length ) {
+		while ( ob_get_level() > 0 ) {
+			ob_end_clean();
+		}
+
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- Binary file streaming with byte ranges.
+		$handle = fopen( $path, 'rb' );
+
+		if ( ! $handle ) {
+			return;
+		}
+
+		if ( $start > 0 ) {
+			fseek( $handle, $start );
+		}
+
+		$remaining = $length;
+
+		while ( $remaining > 0 && ! feof( $handle ) ) {
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fread -- Binary file streaming with byte ranges.
+			$chunk = fread( $handle, (int) min( 65536, $remaining ) );
+
+			if ( false === $chunk || '' === $chunk ) {
+				break;
+			}
+
+			echo $chunk; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Raw binary file contents.
+			$remaining -= strlen( $chunk );
+			flush();
+		}
+
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- Binary file streaming with byte ranges.
+		fclose( $handle );
 	}
 }

@@ -176,8 +176,18 @@
 	.art-lms-account__item-actions .art-lms-button {
 		display: block;
 		width: 100%;
+		min-height: 44px;
+		padding-block: 0.75rem;
+		font-size: 1rem;
 		text-align: center;
 		box-sizing: border-box;
+	}
+
+	.art-lms-account__footer a {
+		display: inline-flex;
+		align-items: center;
+		min-height: 40px;
+		padding: 0 4px;
 	}
 }
 
@@ -456,10 +466,53 @@
 	border: 0;
 }
 
+.art-lms-course__lesson-content .wp-has-aspect-ratio.wp-embed-aspect-21-9 .wp-block-embed__wrapper::before {
+	padding-top: 42.85%;
+}
+
+.art-lms-course__lesson-content .wp-has-aspect-ratio.wp-embed-aspect-18-9 .wp-block-embed__wrapper::before {
+	padding-top: 50%;
+}
+
+.art-lms-course__lesson-content .wp-has-aspect-ratio.wp-embed-aspect-4-3 .wp-block-embed__wrapper::before {
+	padding-top: 75%;
+}
+
+.art-lms-course__lesson-content .wp-has-aspect-ratio.wp-embed-aspect-1-1 .wp-block-embed__wrapper::before {
+	padding-top: 100%;
+}
+
+.art-lms-course__lesson-content .wp-has-aspect-ratio.wp-embed-aspect-9-16 .wp-block-embed__wrapper::before {
+	padding-top: 177.77%;
+}
+
+.art-lms-course__lesson-content .wp-has-aspect-ratio.wp-embed-aspect-1-2 .wp-block-embed__wrapper::before {
+	padding-top: 200%;
+}
+
 .art-lms-course__lesson-content .wp-has-aspect-ratio .wp-block-embed__wrapper iframe {
 	position: absolute;
 	inset: 0;
 	height: 100%;
+}
+
+/* Players pasted as Custom HTML / raw oEmbed (Kinescope, Rutube, VK…) — not wrapped by core. */
+.art-lms-course__lesson-content iframe,
+.single-art_lms_material .entry-content iframe,
+.single-art_lms_material .art-theme-entry-content iframe {
+	max-width: 100%;
+}
+
+.art-lms-course__lesson-content :not(.wp-block-embed__wrapper) > iframe:is([src*="youtube"], [src*="youtu.be"], [src*="vimeo"], [src*="kinescope"], [src*="rutube"], [src*="vk.com/video_ext"], [src*="vkvideo"], [src*="dzen"], [src*="boosty"]),
+.art-lms-course__lesson-content :not(.wp-block-embed__wrapper) > iframe:is([data-art-lms-embed-src*="youtube"], [data-art-lms-embed-src*="youtu.be"], [data-art-lms-embed-src*="vimeo"], [data-art-lms-embed-src*="kinescope"], [data-art-lms-embed-src*="rutube"], [data-art-lms-embed-src*="vk.com/video_ext"], [data-art-lms-embed-src*="vkvideo"], [data-art-lms-embed-src*="dzen"], [data-art-lms-embed-src*="boosty"]) {
+	width: 100%;
+	height: auto;
+	aspect-ratio: 16 / 9;
+	border: 0;
+}
+
+.art-lms-course__screen {
+	scroll-margin-top: 80px;
 }
 
 .art-lms-course__nav {
@@ -545,13 +598,31 @@
 	cursor: not-allowed !important;
 }
 
+.art-lms-course__toc-link:active,
+.art-lms-course__nav-btn:active {
+	background: #f1f5f9 !important;
+}
+
 @media (max-width: 640px) {
 	.art-lms-course__nav-btn {
-		font-size: 0.75rem !important;
+		min-height: 44px !important;
+		font-size: 0.875rem !important;
 		padding-block: 0.625rem !important;
 		padding-inline: 0.25rem !important;
 		white-space: normal;
 		line-height: 1.15 !important;
+	}
+
+	.art-lms-course__toc-link {
+		min-height: 44px;
+	}
+
+	.art-lms-material-back__link,
+	.art-lms-material-back__link:link,
+	.art-lms-material-back__link:visited {
+		display: inline-flex;
+		align-items: center;
+		min-height: 40px;
 	}
 }
 
@@ -825,6 +896,20 @@ a.art-lms-button.art-lms-button--size-large,
 
 .art-lms-payment-button--align-right .art-lms-payment-button__prices {
 	justify-content: flex-end;
+}
+
+@media (max-width: 640px) {
+	.art-lms-payment-button__cta {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		box-sizing: border-box;
+		width: 100%;
+		min-height: 48px;
+		white-space: normal;
+		overflow-wrap: anywhere;
+		text-align: center;
+	}
 }
 
 .art-lms-checkout-form__field {

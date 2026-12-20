@@ -496,6 +496,14 @@ class Art_LMS_User_Switching {
 			array(),
 			ART_LMS_VERSION
 		);
+
+		// The bar wraps to 2–3 lines on phones: reserve its real height at the bottom of the page.
+		wp_register_script( 'art-lms-user-switching', false, array(), ART_LMS_VERSION, true );
+		wp_enqueue_script( 'art-lms-user-switching' );
+		wp_add_inline_script(
+			'art-lms-user-switching',
+			"(function(){function s(){var b=document.getElementById('art-lms-switch-back-bar');if(b){document.body.style.setProperty('--art-lms-switch-bar-h',b.offsetHeight+'px');}}if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',s);}else{s();}window.addEventListener('load',s);window.addEventListener('resize',s);})();"
+		);
 	}
 
 	/**

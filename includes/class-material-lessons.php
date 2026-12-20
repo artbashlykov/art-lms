@@ -169,6 +169,26 @@ class Art_LMS_Material_Lessons {
 	}
 
 	/**
+	 * Postpone iframe players until the lesson is opened (public-course.js restores src).
+	 *
+	 * Lessons are rendered hidden; without this phones start loading every player at once.
+	 *
+	 * @param string $html Lesson HTML.
+	 * @return string
+	 */
+	private static function defer_iframes( $html ) {
+		if ( ! is_string( $html ) || false === stripos( $html, '<iframe' ) ) {
+			return (string) $html;
+		}
+
+		return (string) preg_replace(
+			'/<iframe\b([^>]*?)\ssrc=(["\'])(.*?)\2/is',
+			'<iframe$1 src="about:blank" data-art-lms-embed-src=$2$3$2',
+			$html
+		);
+	}
+
+	/**
 	 * Render mini-course shell HTML.
 	 *
 	 * @param array<int, array{index:int, number:int, title:string, content:string, anchor:string}> $lessons Lessons.
@@ -230,7 +250,7 @@ class Art_LMS_Material_Lessons {
 					</header>
 
 					<div class="art-lms-course__lesson-content">
-						<?php echo $lesson['content']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Block HTML from render_block(). ?>
+						<?php echo self::defer_iframes( $lesson['content'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Block HTML from render_block(). ?>
 					</div>
 
 					<?php echo self::render_nav( $lesson['index'], $total, 'bottom' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Built with escaping inside helper. ?>
