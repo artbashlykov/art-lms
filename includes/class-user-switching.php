@@ -335,7 +335,7 @@ class Art_LMS_User_Switching {
 			<tr>
 				<th scope="row"><?php echo esc_html__( 'Просмотр от имени', 'art-lms' ); ?></th>
 				<td>
-					<a class="button button-secondary" href="<?php echo esc_url( $url ); ?>">
+					<a class="button button-secondary art-lms-user-switch-button" href="<?php echo esc_url( $url ); ?>">
 						<?php
 						echo esc_html(
 							sprintf(

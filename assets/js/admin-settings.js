@@ -9,6 +9,134 @@
 		return $('<div>').text(value || '').html();
 	}
 
+	function fallbackCopyText(text) {
+		var textarea = document.createElement('textarea');
+		var copied = false;
+
+		textarea.value = text;
+		textarea.setAttribute('readonly', '');
+		textarea.style.position = 'fixed';
+		textarea.style.top = '0';
+		textarea.style.left = '-9999px';
+		// Below 16px iOS zooms the page while the helper is focused.
+		textarea.style.fontSize = '16px';
+
+		document.body.appendChild(textarea);
+		textarea.focus();
+		textarea.select();
+		textarea.setSelectionRange(0, text.length);
+
+		try {
+			copied = !!document.execCommand('copy');
+		} catch (error) {
+			copied = false;
+		}
+
+		document.body.removeChild(textarea);
+
+		return copied;
+	}
+
+	/**
+	 * Copy text; rejects when the browser refused (e.g. iOS over plain http).
+	 *
+	 * @param {string} text
+	 * @return {jQuery.Promise}
+	 */
+	function copyText(text) {
+		var deferred = $.Deferred();
+
+		function fallback() {
+			if (fallbackCopyText(text)) {
+				deferred.resolve();
+			} else {
+				deferred.reject();
+			}
+		}
+
+		if (!text) {
+			return deferred.reject().promise();
+		}
+
+		if (navigator.clipboard && window.isSecureContext) {
+			navigator.clipboard.writeText(text).then(function () {
+				deferred.resolve();
+			}, fallback);
+		} else {
+			fallback();
+		}
+
+		return deferred.promise();
+	}
+
+	function getCopyStatusRegion($button) {
+		var $region = $button.siblings('.art-lms-copy-status');
+
+		if (!$region.length) {
+			$region = $('<span class="art-lms-copy-status screen-reader-text" aria-live="polite"></span>');
+			$button.after($region);
+		}
+
+		return $region;
+	}
+
+	$(document).on('click', '[data-art-lms-copy-target]', function (event) {
+		var $button = $(this);
+		var input = document.getElementById($button.attr('data-art-lms-copy-target') || '');
+		var original = $button.data('artLmsCopyLabel');
+		var $status;
+
+		event.preventDefault();
+
+		if (!input) {
+			return;
+		}
+
+		if (!original) {
+			original = $.trim($button.text());
+			$button.data('artLmsCopyLabel', original);
+		}
+
+		$status = getCopyStatusRegion($button);
+		window.clearTimeout($button.data('artLmsCopyTimer'));
+
+		copyText(String(input.value || ''))
+			.done(function () {
+				var label = $button.attr('data-copied-label') || original;
+
+				$button.text(label).addClass('is-copied').removeClass('is-copy-failed');
+				$status.text(label);
+			})
+			.fail(function () {
+				var label = $button.attr('data-failed-label') || original;
+
+				$button.text(label).addClass('is-copy-failed').removeClass('is-copied');
+				$status.text(label);
+				input.focus();
+				input.select();
+
+				if (input.setSelectionRange) {
+					input.setSelectionRange(0, String(input.value || '').length);
+				}
+			})
+			.always(function () {
+				$button.data('artLmsCopyTimer', window.setTimeout(function () {
+					$button.text(original).removeClass('is-copied is-copy-failed');
+					$status.text('');
+				}, 2500));
+			});
+	});
+
+	$(function () {
+		$('.art-lms-admin .nav-tab-wrapper').each(function () {
+			var active = this.querySelector('.nav-tab-active');
+
+			if (active && this.scrollWidth > this.clientWidth) {
+				this.scrollLeft = Math.max(0, active.offsetLeft - 16);
+			}
+		});
+	});
+
 	function collectCheckoutPreviewFields($form) {
 		var fields = [];
 
@@ -1243,52 +1371,8 @@
 			return !!value && value !== disabledText && /^https?:\/\//i.test(value);
 		}
 
-		function fallbackCopyLoginUrl(text, deferred) {
-			var textarea = document.createElement('textarea');
-
-			textarea.value = text;
-			textarea.setAttribute('readonly', '');
-			textarea.style.position = 'fixed';
-			textarea.style.top = '0';
-			textarea.style.left = '-9999px';
-
-			document.body.appendChild(textarea);
-			textarea.focus();
-			textarea.select();
-			textarea.setSelectionRange(0, text.length);
-
-			try {
-				if (document.execCommand('copy')) {
-					deferred.resolve();
-				} else {
-					deferred.reject();
-				}
-			} catch (error) {
-				deferred.reject(error);
-			}
-
-			document.body.removeChild(textarea);
-		}
-
 		function copyLoginUrl(text) {
-			var deferred = $.Deferred();
-
-			if (!text) {
-				return deferred.reject().promise();
-			}
-
-			if (navigator.clipboard && window.isSecureContext) {
-				navigator.clipboard.writeText(text).then(function () {
-					deferred.resolve();
-				}).catch(function () {
-					fallbackCopyLoginUrl(text, deferred);
-				});
-
-				return deferred.promise();
-			}
-
-			fallbackCopyLoginUrl(text, deferred);
-			return deferred.promise();
+			return copyText(text);
 		}
 
 		function resetCopyButtonState() {

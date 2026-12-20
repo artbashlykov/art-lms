@@ -499,37 +499,14 @@ class Art_LMS_Gateway_Yoomoney extends Art_LMS_Payment_Gateway {
 							type="button"
 							class="button art-lms-gateway-webhook-url-row__copy"
 							id="art-lms-copy-yoomoney-webhook"
-							data-copy-target="art-lms-yoomoney-webhook-url"
+							data-art-lms-copy-target="art-lms-yoomoney-webhook-url"
+							data-copied-label="<?php esc_attr_e( 'Скопировано', 'art-lms' ); ?>"
+							data-failed-label="<?php esc_attr_e( 'Скопируйте вручную', 'art-lms' ); ?>"
 						>
 							<?php esc_html_e( 'Скопировать', 'art-lms' ); ?>
 						</button>
 					</div>
 					<?php $this->render_webhook_test_status(); ?>
-					<script>
-						(function () {
-							var btn = document.getElementById('art-lms-copy-yoomoney-webhook');
-							var input = document.getElementById(btn ? btn.getAttribute('data-copy-target') : '');
-							if (!btn || !input) return;
-
-							btn.addEventListener('click', async function () {
-								var text = input.value || '';
-								try {
-									if (navigator.clipboard && navigator.clipboard.writeText) {
-										await navigator.clipboard.writeText(text);
-									} else {
-										input.focus();
-										input.select();
-										document.execCommand('copy');
-									}
-									var old = btn.textContent;
-									btn.textContent = '<?php echo esc_js( __( 'Скопировано', 'art-lms' ) ); ?>';
-									setTimeout(function(){ btn.textContent = old; }, 1200);
-								} catch (e) {
-									// No-op: fallback copy above handles most cases.
-								}
-							});
-						})();
-					</script>
 				</td>
 			</tr>
 		</table>

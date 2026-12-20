@@ -3213,11 +3213,11 @@ body.admin-color-light #adminmenu li.art-lms-admin-menu-stats-start.wp-has-curre
 	}
 
 	.art-lms-admin .form-table input.regular-text,
-	.art-lms-admin .form-table input[type="text"],
+	.art-lms-admin .form-table input[type="text"]:not([class*="color-hex"]),
 	.art-lms-admin .form-table input[type="url"],
 	.art-lms-admin .form-table input[type="email"],
 	.art-lms-admin .form-table input[type="password"],
-	.art-lms-admin .form-table input[type="number"],
+	.art-lms-admin .form-table input[type="number"]:not(.small-text),
 	.art-lms-admin .form-table select,
 	.art-lms-admin .form-table textarea,
 	.art-lms-admin .form-table .regular-text {
@@ -3225,6 +3225,29 @@ body.admin-color-light #adminmenu li.art-lms-admin-menu-stats-start.wp-has-curre
 		max-width: 100% !important;
 		min-width: 0 !important;
 		box-sizing: border-box !important;
+	}
+
+	/* "number + px + Reset" and "picker + HEX + Reset" stay on one row. */
+	.art-lms-admin .form-table input[type="number"].small-text {
+		width: 6em !important;
+		max-width: 6em !important;
+		min-width: 0 !important;
+	}
+
+	.art-lms-admin .form-table input[type="text"][class*="color-hex"] {
+		width: 7.5em !important;
+		max-width: 7.5em !important;
+		min-width: 0 !important;
+	}
+
+	.art-lms-login-design-color-control,
+	.art-lms-login-design-dimension-control,
+	.art-lms-checkout-design-dimension-control,
+	.art-lms-checkout-design-color-control {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 8px;
 	}
 
 	.art-lms-page-picker {
@@ -3238,17 +3261,45 @@ body.admin-color-light #adminmenu li.art-lms-admin-menu-stats-start.wp-has-curre
 		min-width: 0;
 	}
 
+	/* One horizontally scrollable row of tabs; the active one is clearly marked. */
 	.art-lms-admin .nav-tab-wrapper {
 		display: flex;
-		flex-wrap: wrap;
+		flex-wrap: nowrap;
 		gap: 4px;
+		margin-bottom: 10px;
 		padding: 0;
-		border-bottom: 0;
+		border-bottom: 1px solid #c3c4c7;
+		overflow-x: auto;
+		overflow-y: hidden;
+		-webkit-overflow-scrolling: touch;
+		scrollbar-width: none;
+	}
+
+	.art-lms-admin .nav-tab-wrapper::-webkit-scrollbar {
+		display: none;
 	}
 
 	.art-lms-admin .nav-tab {
-		margin: 0;
+		display: inline-flex;
+		flex: 0 0 auto;
+		align-items: center;
+		min-height: 40px;
+		margin: 0 0 -1px;
+		padding: 6px 14px;
 		float: none;
+		box-sizing: border-box;
+		font-size: 14px;
+		white-space: nowrap;
+	}
+
+	.art-lms-admin .nav-tab-active,
+	.art-lms-admin .nav-tab-active:hover,
+	.art-lms-admin .nav-tab-active:focus {
+		border-color: #c3c4c7;
+		border-bottom-color: #fff;
+		background: #fff;
+		color: #1d2327;
+		box-shadow: inset 0 3px 0 #2271b1;
 	}
 
 	.art-lms-checkout-consents,
@@ -3400,5 +3451,187 @@ body.admin-color-light #adminmenu li.art-lms-admin-menu-stats-start.wp-has-curre
 	.post-type-art_lms_pay_button .art-lms-payment-button-toolbar {
 		flex-wrap: wrap;
 		gap: 8px;
+	}
+}
+
+/* -------------------------------------------------------------------------
+   Mobile base: cards, iOS zoom, tap targets, details, wrapping, sticky save.
+   ------------------------------------------------------------------------- */
+@media screen and (max-width: 782px) {
+	/* Table → stacked cards. Cells need data-label="…" for captions. */
+	.art-lms-table--cards,
+	.art-lms-table--cards tbody,
+	.art-lms-table--cards tr,
+	.art-lms-table--cards th,
+	.art-lms-table--cards td {
+		display: block;
+		width: 100% !important;
+		min-width: 0 !important;
+		box-sizing: border-box;
+	}
+
+	.art-lms-table--cards.widefat,
+	.art-lms-table--cards {
+		border: 0 !important;
+		background: transparent !important;
+		box-shadow: none !important;
+	}
+
+	.art-lms-table--cards thead,
+	.art-lms-table--cards tfoot {
+		display: none !important;
+	}
+
+	.art-lms-table--cards tr {
+		margin: 0 0 10px;
+		padding: 10px 12px;
+		border: 1px solid #dcdcde;
+		border-radius: 6px;
+		background: #fff !important;
+	}
+
+	.art-lms-table--cards tr[hidden] {
+		display: none !important;
+	}
+
+	.art-lms-table--cards th,
+	.art-lms-table--cards td {
+		padding: 6px 0 !important;
+		border: 0 !important;
+		white-space: normal !important;
+		overflow-wrap: anywhere;
+	}
+
+	.art-lms-table--cards td[data-label]::before {
+		content: attr(data-label);
+		display: block;
+		margin: 0 0 4px;
+		color: #646970;
+		font-size: 12px;
+		font-weight: 600;
+		line-height: 1.35;
+	}
+
+	.art-lms-table--cards td input[type="text"],
+	.art-lms-table--cards td input[type="url"],
+	.art-lms-table--cards td input[type="email"],
+	.art-lms-table--cards td select,
+	.art-lms-table--cards td textarea,
+	.art-lms-table--cards td .regular-text {
+		width: 100% !important;
+		max-width: 100% !important;
+		min-width: 0 !important;
+		box-sizing: border-box;
+	}
+
+	/* iOS zooms into any field below 16px. */
+	.art-lms-admin input[type="text"],
+	.art-lms-admin input[type="search"],
+	.art-lms-admin input[type="email"],
+	.art-lms-admin input[type="url"],
+	.art-lms-admin input[type="tel"],
+	.art-lms-admin input[type="password"],
+	.art-lms-admin input[type="number"],
+	.art-lms-admin input[type="date"],
+	.art-lms-admin select,
+	.art-lms-admin textarea,
+	.post-type-art_lms_pay_button .art-lms-payment-button-meta-box input[type="text"],
+	.post-type-art_lms_pay_button .art-lms-payment-button-meta-box input[type="number"],
+	.post-type-art_lms_pay_button .art-lms-payment-button-meta-box select {
+		font-size: 16px !important;
+	}
+
+	/* Tap targets. */
+	.art-lms-admin .button-link:not(.button),
+	.art-lms-admin .button-link-delete:not(.button),
+	.post-type-art_lms_pay_button .art-lms-material-picker__remove {
+		display: inline-flex;
+		align-items: center;
+		min-height: 40px;
+		padding: 0 4px;
+	}
+
+	.art-lms-admin .art-lms-gateway-status-switch {
+		padding: 8px 0;
+	}
+
+	/* <details> panels: the generic panel padding doubled the inner one. */
+	.art-lms-admin .art-lms-panel.art-lms-collapsible-panel,
+	.art-lms-admin .art-lms-collapsible-panel {
+		padding: 0;
+	}
+
+	.art-lms-admin .art-lms-collapsible-panel__summary {
+		min-height: 44px;
+		padding: 12px 14px;
+		box-sizing: border-box;
+	}
+
+	.art-lms-admin .art-lms-collapsible-panel__content {
+		padding: 12px 14px;
+	}
+
+	.art-lms-admin .art-lms-collapsible-panel__summary-title {
+		overflow-wrap: anywhere;
+	}
+
+	/* Long emails, URLs, ids, shortcodes. */
+	.art-lms-admin .description,
+	.art-lms-admin code,
+	.art-lms-admin .art-lms-panel p {
+		overflow-wrap: anywhere;
+	}
+
+	.art-lms-email-test-button.button,
+	.art-lms-user-switch-button.button {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		max-width: 100%;
+		height: auto;
+		padding-top: 8px;
+		padding-bottom: 8px;
+		line-height: 1.4;
+		white-space: normal;
+		text-align: center;
+		box-sizing: border-box;
+	}
+
+	/* Webhook URL + copy: field on its own row, button below. */
+	.art-lms-gateway-webhook-url-row {
+		flex-wrap: wrap;
+		gap: 8px;
+	}
+
+	.art-lms-gateway-webhook-url-row input[type="text"] {
+		flex: 1 1 100%;
+	}
+
+	/* Save button stays reachable on long settings forms. */
+	.art-lms-admin form p.submit {
+		position: sticky;
+		bottom: 0;
+		z-index: 20;
+		margin: 0;
+		padding: 10px 0 calc(10px + env(safe-area-inset-bottom));
+		background: #f0f0f1;
+		box-shadow: 0 -1px 0 #dcdcde, 0 -8px 12px -10px rgba(0, 0, 0, 0.25);
+	}
+
+	.art-lms-admin form p.submit .button {
+		min-height: 44px;
+	}
+
+	.art-lms-order-edit-page form p.submit {
+		display: flex;
+		gap: 8px;
+	}
+
+	.art-lms-order-edit-page form p.submit .button {
+		flex: 1 1 0;
+		width: auto;
+		margin: 0;
+		justify-content: center;
+		text-align: center;
 	}
 }

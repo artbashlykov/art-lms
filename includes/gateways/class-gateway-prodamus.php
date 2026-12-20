@@ -754,7 +754,9 @@ class Art_LMS_Gateway_Prodamus extends Art_LMS_Payment_Gateway {
 							type="button"
 							class="button art-lms-gateway-webhook-url-row__copy"
 							id="art-lms-copy-prodamus-webhook"
-							data-copy-target="art-lms-prodamus-webhook-url"
+							data-art-lms-copy-target="art-lms-prodamus-webhook-url"
+							data-copied-label="<?php esc_attr_e( 'Скопировано', 'art-lms' ); ?>"
+							data-failed-label="<?php esc_attr_e( 'Скопируйте вручную', 'art-lms' ); ?>"
 						>
 							<?php esc_html_e( 'Скопировать', 'art-lms' ); ?>
 						</button>
@@ -762,31 +764,6 @@ class Art_LMS_Gateway_Prodamus extends Art_LMS_Payment_Gateway {
 					<p class="description">
 						<?php esc_html_e( 'Передаётся в каждом платеже как urlNotification. URL должен быть доступен из интернета (HTTPS). При локальной разработке через ngrok укажите ngrok-адрес в «Адрес WordPress» и «Адрес сайта».', 'art-lms' ); ?>
 					</p>
-					<script>
-						(function () {
-							var btn = document.getElementById('art-lms-copy-prodamus-webhook');
-							var input = document.getElementById(btn ? btn.getAttribute('data-copy-target') : '');
-							if (!btn || !input) return;
-
-							btn.addEventListener('click', async function () {
-								var text = input.value || '';
-								try {
-									if (navigator.clipboard && navigator.clipboard.writeText) {
-										await navigator.clipboard.writeText(text);
-									} else {
-										input.focus();
-										input.select();
-										document.execCommand('copy');
-									}
-									var old = btn.textContent;
-									btn.textContent = '<?php echo esc_js( __( 'Скопировано', 'art-lms' ) ); ?>';
-									setTimeout(function(){ btn.textContent = old; }, 1200);
-								} catch (e) {
-									// No-op.
-								}
-							});
-						})();
-					</script>
 				</td>
 			</tr>
 		</table>
