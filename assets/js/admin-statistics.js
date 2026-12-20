@@ -91,6 +91,30 @@
 		});
 	}
 
+	/**
+	 * Newest days are on the right — start scrolled there; tap a bar to pin its amount.
+	 */
+	function initChart($scope) {
+		$scope.find('.art-lms-statistics-chart').each(function () {
+			var chart = this;
+
+			if (chart.scrollWidth > chart.clientWidth) {
+				chart.scrollLeft = chart.scrollWidth;
+			}
+		});
+
+		$scope.on('click', '.art-lms-statistics-chart__bar-wrap', function () {
+			var $wrap = $(this);
+			var wasActive = $wrap.hasClass('is-active');
+
+			$scope.find('.art-lms-statistics-chart__bar-wrap.is-active').removeClass('is-active');
+
+			if (!wasActive) {
+				$wrap.addClass('is-active');
+			}
+		});
+	}
+
 	$(function () {
 		var $page = $('.art-lms-statistics-page');
 
@@ -99,5 +123,6 @@
 		}
 
 		initDatepickers($page);
+		initChart($page);
 	});
 })(jQuery);

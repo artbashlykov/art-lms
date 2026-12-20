@@ -137,7 +137,7 @@ $chart_height_px = 220;
 			<?php if ( empty( $gateways ) ) : ?>
 				<p class="description"><?php esc_html_e( 'За выбранный период заказов по шлюзам пока нет.', 'art-lms' ); ?></p>
 			<?php else : ?>
-				<table class="widefat striped art-lms-statistics-gateways-table">
+				<table class="widefat striped art-lms-statistics-gateways-table art-lms-table--cards">
 					<thead>
 						<tr>
 							<th><?php esc_html_e( 'Шлюз', 'art-lms' ); ?></th>
@@ -152,11 +152,11 @@ $chart_height_px = 220;
 						<?php foreach ( $gateways as $gateway ) : ?>
 							<tr>
 								<td><?php echo esc_html( $gateway['title'] ); ?></td>
-								<td class="art-lms-num"><?php echo esc_html( Art_LMS_Formatting::format_integer( (int) $gateway['orders_count'] ) ); ?></td>
-								<td class="art-lms-num"><?php echo esc_html( Art_LMS_Formatting::format_integer( (int) $gateway['paid_count'] ) ); ?></td>
-								<td class="art-lms-num"><?php echo esc_html( $gateway['revenue_fmt'] ); ?></td>
-								<td class="art-lms-num"><?php echo esc_html( Art_LMS_Formatting::format_decimal( (float) $gateway['conversion'], 1 ) ); ?>%</td>
-								<td class="art-lms-num"><?php echo esc_html( Art_LMS_Formatting::format_decimal( (float) $gateway['revenue_share'], 1 ) ); ?>%</td>
+								<td class="art-lms-num" data-label="<?php esc_attr_e( 'Заказов', 'art-lms' ); ?>"><?php echo esc_html( Art_LMS_Formatting::format_integer( (int) $gateway['orders_count'] ) ); ?></td>
+								<td class="art-lms-num" data-label="<?php esc_attr_e( 'Оплачено', 'art-lms' ); ?>"><?php echo esc_html( Art_LMS_Formatting::format_integer( (int) $gateway['paid_count'] ) ); ?></td>
+								<td class="art-lms-num" data-label="<?php esc_attr_e( 'Выручка', 'art-lms' ); ?>"><?php echo esc_html( $gateway['revenue_fmt'] ); ?></td>
+								<td class="art-lms-num" data-label="<?php esc_attr_e( 'Конверсия', 'art-lms' ); ?>"><?php echo esc_html( Art_LMS_Formatting::format_decimal( (float) $gateway['conversion'], 1 ) ); ?>%</td>
+								<td class="art-lms-num" data-label="<?php esc_attr_e( 'Доля', 'art-lms' ); ?>"><?php echo esc_html( Art_LMS_Formatting::format_decimal( (float) $gateway['revenue_share'], 1 ) ); ?>%</td>
 							</tr>
 						<?php endforeach; ?>
 					</tbody>
@@ -172,30 +172,65 @@ $chart_height_px = 220;
 		<?php if ( empty( $revenue_by_day ) ) : ?>
 			<p class="description"><?php esc_html_e( 'За выбранный период оплат пока нет.', 'art-lms' ); ?></p>
 		<?php else : ?>
+			<?php
+			$days_count = count( $revenue_by_day );
+			// On phones every second date label is hidden (counted from the newest day).
+			$label_step = $days_count > 7 ? 2 : 1;
+			$day_index  = 0;
+			$paid_days  = array();
+			?>
 			<div class="art-lms-statistics-chart" style="--art-lms-chart-height: <?php echo esc_attr( (string) $chart_height_px ); ?>px;">
-				<div class="art-lms-statistics-chart__bars" role="img" aria-label="<?php esc_attr_e( 'График выручки по дням', 'art-lms' ); ?>">
+				<div class="art-lms-statistics-chart__bars" role="list" aria-label="<?php esc_attr_e( 'График выручки по дням', 'art-lms' ); ?>">
 					<?php foreach ( $revenue_by_day as $day ) : ?>
 						<?php
 						$bar_height = $has_chart_data
 							? max( 4, round( ( (float) $day['revenue'] / $chart_max ) * $chart_height_px ) )
 							: 4;
 						$revenue_fmt = Art_LMS_Statistics::format_money( (float) $day['revenue'] );
+						$label_class = 0 === ( $days_count - 1 - $day_index ) % $label_step ? '' : ' is-secondary';
+
+						if ( (float) $day['revenue'] > 0 ) {
+							$paid_days[] = array(
+								'label'   => $day['label'],
+								'revenue' => $revenue_fmt,
+							);
+						}
+
+						++$day_index;
 						?>
-						<div class="art-lms-statistics-chart__bar-wrap">
+						<div
+							class="art-lms-statistics-chart__bar-wrap"
+							role="listitem"
+							tabindex="0"
+							aria-label="<?php echo esc_attr( sprintf( '%s: %s', $day['label'], $revenue_fmt ) ); ?>"
+						>
 							<div
 								class="art-lms-statistics-chart__bar<?php echo esc_attr( (float) $day['revenue'] > 0 ? '' : ' is-empty' ); ?>"
 								style="height: <?php echo esc_attr( (string) $bar_height ); ?>px;"
-								aria-label="<?php echo esc_attr( sprintf( '%s: %s', $day['label'], $revenue_fmt ) ); ?>"
 							>
-								<div class="art-lms-statistics-chart__tooltip art-lms-num" role="tooltip">
+								<div class="art-lms-statistics-chart__tooltip art-lms-num" aria-hidden="true">
 									<?php echo esc_html( $revenue_fmt ); ?>
 								</div>
 							</div>
-							<div class="art-lms-statistics-chart__bar-label"><?php echo esc_html( $day['label'] ); ?></div>
+							<div class="art-lms-statistics-chart__bar-label<?php echo esc_attr( $label_class ); ?>" aria-hidden="true"><?php echo esc_html( $day['label'] ); ?></div>
 						</div>
 					<?php endforeach; ?>
 				</div>
 			</div>
+
+			<?php if ( ! empty( $paid_days ) ) : ?>
+				<details class="art-lms-statistics-chart-list">
+					<summary><?php esc_html_e( 'Выручка по дням списком', 'art-lms' ); ?></summary>
+					<ul>
+						<?php foreach ( array_reverse( $paid_days ) as $paid_day ) : ?>
+							<li>
+								<span><?php echo esc_html( $paid_day['label'] ); ?></span>
+								<span class="art-lms-num"><?php echo esc_html( $paid_day['revenue'] ); ?></span>
+							</li>
+						<?php endforeach; ?>
+					</ul>
+				</details>
+			<?php endif; ?>
 		<?php endif; ?>
 	</div>
 
@@ -205,7 +240,7 @@ $chart_height_px = 220;
 		<?php if ( empty( $products ) ) : ?>
 			<p class="description"><?php esc_html_e( 'За выбранный период продаж по кнопкам пока нет.', 'art-lms' ); ?></p>
 		<?php else : ?>
-			<table class="widefat striped art-lms-statistics-products-table">
+			<table class="widefat striped art-lms-statistics-products-table art-lms-table--cards">
 				<thead>
 					<tr>
 						<th><?php esc_html_e( 'Платёжная кнопка', 'art-lms' ); ?></th>
@@ -224,9 +259,9 @@ $chart_height_px = 220;
 									<?php echo esc_html( $product['title'] ); ?>
 								<?php endif; ?>
 							</td>
-							<td class="art-lms-num"><?php echo esc_html( Art_LMS_Formatting::format_integer( (int) $product['sales_count'] ) ); ?></td>
-							<td class="art-lms-num"><?php echo esc_html( $product['revenue_fmt'] ); ?></td>
-							<td class="art-lms-num"><?php echo esc_html( Art_LMS_Formatting::format_decimal( (float) $product['share'], 1 ) ); ?>%</td>
+							<td class="art-lms-num" data-label="<?php esc_attr_e( 'Продаж', 'art-lms' ); ?>"><?php echo esc_html( Art_LMS_Formatting::format_integer( (int) $product['sales_count'] ) ); ?></td>
+							<td class="art-lms-num" data-label="<?php esc_attr_e( 'Выручка', 'art-lms' ); ?>"><?php echo esc_html( $product['revenue_fmt'] ); ?></td>
+							<td class="art-lms-num" data-label="<?php esc_attr_e( 'Доля', 'art-lms' ); ?>"><?php echo esc_html( Art_LMS_Formatting::format_decimal( (float) $product['share'], 1 ) ); ?>%</td>
 						</tr>
 					<?php endforeach; ?>
 				</tbody>
