@@ -4083,3 +4083,97 @@ body.admin-color-light #adminmenu li.art-lms-admin-menu-stats-start.wp-has-curre
 		height: 14em;
 	}
 }
+
+.art-lms-payment-gateway-list__move:disabled {
+	opacity: 0.35;
+	cursor: default;
+}
+
+.post-type-art_lms_pay_button .art-lms-copy-button.is-copy-failed,
+.art-lms-gateway-webhook-url-row__copy.is-copy-failed {
+	border-color: #d63638;
+	color: #d63638;
+}
+
+.art-lms-gateway-webhook-url-row__copy.is-copied {
+	border-color: #00a32a;
+	color: #00a32a;
+}
+
+/* Touch screens wider than 782px (tablets, phones in landscape): drag does not work there. */
+@media screen and (min-width: 783px) and (pointer: coarse) {
+	.art-lms-payment-gateway-list__handle {
+		display: none;
+	}
+
+	.art-lms-payment-gateway-list__reorder {
+		display: inline-flex;
+		flex: 0 0 auto;
+		gap: 4px;
+	}
+
+	.art-lms-payment-gateway-list__move {
+		width: 40px;
+		min-width: 40px;
+		max-width: 40px;
+		height: 40px;
+		min-height: 40px;
+	}
+}
+
+/* -------------------------------------------------------------------------
+   Payment buttons: list "Embed" column, copy buttons, editor meta boxes.
+   ------------------------------------------------------------------------- */
+@media screen and (max-width: 782px) {
+	.post-type-art_lms_pay_button .wp-list-table td.column-art_lms_embed {
+		padding-left: 10px !important;
+		padding-right: 10px !important;
+	}
+
+	.post-type-art_lms_pay_button .wp-list-table td.column-art_lms_embed::before {
+		position: static !important;
+		display: block;
+		width: auto !important;
+		margin: 0 0 6px;
+	}
+
+	.post-type-art_lms_pay_button .column-art_lms_embed {
+		width: auto;
+	}
+
+	.post-type-art_lms_pay_button .art-lms-list-copy-actions {
+		min-width: 0;
+		max-width: 100%;
+		gap: 8px;
+	}
+
+	.post-type-art_lms_pay_button .art-lms-list-copy-actions__item {
+		gap: 6px;
+	}
+
+	.post-type-art_lms_pay_button .art-lms-list-copy-actions__label {
+		flex-basis: 56px;
+		font-size: 12px;
+	}
+
+	.post-type-art_lms_pay_button .art-lms-list-copy-actions__value {
+		padding: 6px 8px;
+		font-size: 13px;
+		white-space: normal;
+		overflow-wrap: anywhere;
+		text-overflow: clip;
+	}
+
+	.post-type-art_lms_pay_button .art-lms-copy-button.button,
+	.post-type-art_lms_pay_button .art-lms-list-copy-button.button {
+		width: 40px;
+		height: 40px;
+		min-height: 40px;
+	}
+
+	.post-type-art_lms_pay_button .art-lms-list-copy-button .dashicons {
+		width: 20px;
+		height: 20px;
+		font-size: 20px;
+	}
+}

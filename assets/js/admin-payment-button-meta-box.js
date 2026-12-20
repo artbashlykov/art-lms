@@ -1476,6 +1476,8 @@
 		textarea.style.position = 'fixed';
 		textarea.style.top = '0';
 		textarea.style.left = '-9999px';
+		// Below 16px iOS zooms the page while the helper is focused.
+		textarea.style.fontSize = '16px';
 
 		document.body.appendChild(textarea);
 		textarea.focus();
@@ -1537,6 +1539,17 @@
 			});
 	}
 
+	function announceCopy($button, message) {
+		var $region = $button.siblings('.art-lms-copy-status');
+
+		if (!$region.length) {
+			$region = $('<span class="art-lms-copy-status screen-reader-text" aria-live="polite"></span>');
+			$button.after($region);
+		}
+
+		$region.text(message || '');
+	}
+
 	function bindCopyButtons() {
 		$(document).off('click.artLmsCopy', '.art-lms-copy-button');
 		$(document).on('click.artLmsCopy', '.art-lms-copy-button', function (event) {
@@ -1544,25 +1557,47 @@
 
 			var $button = $(this);
 			var text = getCopyText($button);
-			var defaultTitle = $button.attr('title') || '';
+			var defaultTitle = $button.attr('data-default-title') || $button.attr('title') || '';
+			var copiedText = (cfg.strings && cfg.strings.copied) || 'Copied!';
+			var failedText = (cfg.strings && cfg.strings.copyFailed) || 'Copy failed';
+
+			$button.attr('data-default-title', defaultTitle);
+			window.clearTimeout($button.data('artLmsCopyTimer'));
+
+			function scheduleReset() {
+				$button.data('artLmsCopyTimer', window.setTimeout(function () {
+					$button.removeClass('is-copied is-copy-failed');
+					$button.attr('title', defaultTitle);
+					announceCopy($button, '');
+				}, 2000));
+			}
 
 			if (!text) {
-				window.alert((cfg.strings && cfg.strings.copyFailed) || 'Copy failed');
+				$button.addClass('is-copy-failed').attr('title', failedText);
+				announceCopy($button, failedText);
+				scheduleReset();
 				return;
 			}
 
 			copyToClipboard(text)
 				.done(function () {
-					$button.addClass('is-copied');
-					$button.attr('title', (cfg.strings && cfg.strings.copied) || 'Copied!');
-
-					window.setTimeout(function () {
-						$button.removeClass('is-copied');
-						$button.attr('title', defaultTitle);
-					}, 1600);
+					$button.removeClass('is-copy-failed').addClass('is-copied');
+					$button.attr('title', copiedText);
+					announceCopy($button, copiedText);
+					scheduleReset();
 				})
 				.fail(function () {
-					window.alert((cfg.strings && cfg.strings.copyFailed) || 'Copy failed');
+					// iOS over plain http refuses clipboard access: select the text for a manual copy.
+					var $target = $($button.attr('data-copy-target') || '');
+
+					if ($target.length) {
+						selectElementText($target[0]);
+					}
+
+					$button.removeClass('is-copied').addClass('is-copy-failed');
+					$button.attr('title', failedText);
+					announceCopy($button, failedText);
+					scheduleReset();
 				});
 		});
 	}

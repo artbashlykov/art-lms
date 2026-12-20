@@ -1241,6 +1241,14 @@
 			return;
 		}
 
+		function syncMoveButtons() {
+			var $items = $list.children('.art-lms-payment-gateway-list__item');
+
+			$items.find('.art-lms-payment-gateway-list__move').prop('disabled', false);
+			$items.first().find('.art-lms-payment-gateway-list__move--up').prop('disabled', true);
+			$items.last().find('.art-lms-payment-gateway-list__move--down').prop('disabled', true);
+		}
+
 		if ($.fn.sortable) {
 			$list.sortable({
 				handle: '.art-lms-payment-gateway-list__handle',
@@ -1248,6 +1256,7 @@
 				containment: 'parent',
 				tolerance: 'pointer',
 				cancel: 'input,textarea,button,select,option,a',
+				update: syncMoveButtons,
 			});
 		}
 
@@ -1260,6 +1269,8 @@
 
 			if ($prev.length) {
 				$item.insertBefore($prev);
+				syncMoveButtons();
+				$(this).trigger('focus');
 			}
 		});
 
@@ -1271,8 +1282,12 @@
 
 			if ($next.length) {
 				$item.insertAfter($next);
+				syncMoveButtons();
+				$(this).trigger('focus');
 			}
 		});
+
+		syncMoveButtons();
 	}
 
 	function initPaymentStatusMessages() {

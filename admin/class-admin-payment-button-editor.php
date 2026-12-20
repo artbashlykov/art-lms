@@ -191,6 +191,9 @@ class Art_LMS_Admin_Payment_Button_Editor {
 	 * Register settings meta box.
 	 */
 	public static function register_meta_box() {
+		// On phones the block editor hides the sidebar behind the gear icon: keep status and links visible.
+		$side_context = wp_is_mobile() ? 'normal' : 'side';
+
 		add_meta_box(
 			self::META_BOX_ID,
 			__( 'Настройки платежной кнопки', 'art-lms' ),
@@ -205,7 +208,7 @@ class Art_LMS_Admin_Payment_Button_Editor {
 			__( 'Статус кнопки', 'art-lms' ),
 			array( __CLASS__, 'render_status_meta_box' ),
 			Art_LMS_Payment_Buttons::POST_TYPE,
-			'side',
+			$side_context,
 			'default'
 		);
 
@@ -214,7 +217,7 @@ class Art_LMS_Admin_Payment_Button_Editor {
 			__( 'Ссылки и вставка', 'art-lms' ),
 			array( __CLASS__, 'render_links_meta_box' ),
 			Art_LMS_Payment_Buttons::POST_TYPE,
-			'side',
+			$side_context,
 			'low'
 		);
 	}
