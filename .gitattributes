@@ -1,0 +1,6 @@
+/docs export-ignore
+/scripts export-ignore
+/.gitignore export-ignore
+/.gitattributes export-ignore
+/gitignore.template export-ignore
+/deploy-exclude.txt export-ignore

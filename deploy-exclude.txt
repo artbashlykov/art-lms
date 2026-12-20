@@ -1,6 +1,7 @@
 # Excluded from wordpress.org release ZIP archives (and Plugin Check dev artifacts).
 .cursor/
 .git/
+docs/
 .gitignore
 gitignore.template
 .distignore

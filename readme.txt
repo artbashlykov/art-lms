@@ -4,7 +4,7 @@ Tags: lms, elearning, payments, digital products, checkout
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.18.26
+Stable tag: 2.18.27
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -84,6 +84,12 @@ When a customer completes checkout with a live payment gateway enabled, the plug
 By default, no. If you enable **Delete all plugin data when uninstalling ART LMS** in the general plugin settings and then delete the plugin from the Plugins screen, the plugin removes its custom database tables, settings, materials, payment buttons, order/access records, plugin-specific user meta, and the `art_lms_customer` role. WordPress pages you selected in the settings are not deleted.
 
 == Changelog ==
+
+= 2.18.27 =
+* Mobile: checkout, payment status, YooMoney redirect and login screens adapted for phones (16px fields, full-width buttons, correct keyboards).
+* Materials: HTTP Range support for protected video and audio (fixes playback on iOS), lazy lesson embeds, embed aspect ratios, larger tap targets.
+* Admin: mobile layout for orders (collapsible filters, sorting, select all, cards), order edit, statistics (tap-to-view day totals, day list), checkout and login settings (card tables, collapsible previews), gateways and payment buttons.
+* Admin: reliable copy buttons with a manual-copy fallback, sticky save bar, native date pickers on touch devices.
 
 = 2.18.26 =
 * Admin inputs: keep prices and order amounts as plain digits (no grouping spaces).
