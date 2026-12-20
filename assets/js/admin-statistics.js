@@ -21,7 +21,33 @@
 			.prependTo($pane);
 	}
 
+	/**
+	 * Touch devices get the native date picker: the jQuery UI one opens under the keyboard.
+	 */
+	function useNativeDateInputs($scope) {
+		if (!window.matchMedia || !window.matchMedia('(pointer: coarse)').matches) {
+			return false;
+		}
+
+		$scope.find('.art-lms-date-input').each(function () {
+			try {
+				this.type = 'date';
+			} catch (error) {
+				return;
+			}
+
+			this.removeAttribute('placeholder');
+			$(this).addClass('is-native-date');
+		});
+
+		return true;
+	}
+
 	function initDatepickers($scope) {
+		if (useNativeDateInputs($scope)) {
+			return;
+		}
+
 		if (!$.datepicker || !artLmsAdminStatistics.datepicker) {
 			return;
 		}

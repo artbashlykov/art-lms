@@ -16,6 +16,10 @@
 	white-space: nowrap;
 }
 
+.art-lms-break-anywhere {
+	overflow-wrap: anywhere;
+}
+
 .art-lms-admin .art-lms-empty-state {
 	margin-top: 1.5rem;
 	padding: 2rem;
@@ -812,6 +816,164 @@
 	.art-lms-select-trigger,
 	.art-lms-select-list {
 		display: none !important;
+	}
+
+	/* Phone-only controls (sorting lives in table headers on desktop). */
+	.art-lms-orders-filters-toggle,
+	.art-lms-orders-sort,
+	.art-lms-orders-select-all-mobile {
+		display: none !important;
+	}
+}
+
+.art-lms-order-row__id {
+	display: none;
+}
+
+/* Tablets and phones in landscape: desktop table without secondary columns. */
+@media screen and (min-width: 783px) and (max-width: 1280px) and (pointer: coarse) {
+	.art-lms-orders-table .column-gateway,
+	.art-lms-orders-table .column-payment_label,
+	.art-lms-orders-table .column-access_expiry {
+		display: none;
+	}
+
+	.art-lms-orders-table .art-lms-action-icon {
+		min-width: 40px;
+		min-height: 40px;
+	}
+}
+
+@media screen and (max-width: 782px) {
+	.art-lms-orders-page .wp-heading-inline {
+		display: block;
+		max-width: none;
+		padding-right: 0;
+	}
+
+	.art-lms-orders-page .page-title-action {
+		float: none;
+		display: inline-flex;
+		align-items: center;
+		min-height: 40px;
+		margin: 8px 8px 0 0;
+		box-sizing: border-box;
+	}
+
+	.art-lms-orders-views.subsubsub {
+		float: none;
+		margin: 8px 0;
+	}
+
+	.art-lms-orders-views.subsubsub a {
+		display: inline-block;
+		padding: 8px 4px;
+	}
+
+	/* Collapsed filters: search, "Filters" toggle, Find / Reset. */
+	.art-lms-orders-filters.is-collapsed .art-lms-orders-filters-row > :not(.button):not(#art_lms_orders_buyer) {
+		display: none !important;
+	}
+
+	.art-lms-orders-filters.is-collapsed .art-lms-orders-filters-row + .art-lms-orders-filters-row {
+		margin-top: 0;
+	}
+
+	.art-lms-orders-filters-toggle.button {
+		justify-content: center;
+	}
+
+	.art-lms-orders-sort {
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+		width: 100%;
+	}
+
+	.art-lms-date-input.is-native-date {
+		min-height: 40px;
+	}
+
+	/* Counter must not overlap "Apply". */
+	.art-lms-orders-page .tablenav .displaying-num,
+	.art-lms-orders-page .tablenav.bottom .displaying-num {
+		position: static;
+		display: block;
+		margin: 0 0 6px;
+	}
+
+	.art-lms-orders-select-all-mobile {
+		display: inline-flex;
+		flex: 1 1 100%;
+		align-items: center;
+		gap: 10px;
+		min-height: 40px;
+		font-size: 14px;
+		cursor: pointer;
+	}
+
+	.art-lms-orders-select-all-mobile input[type="checkbox"] {
+		width: 1.5rem;
+		height: 1.5rem;
+		margin: 0;
+	}
+
+	/* The whole checkbox column is the tap target. */
+	.art-lms-orders-table tbody th.check-column > label {
+		inset: 0;
+		z-index: 1;
+		width: auto !important;
+		height: auto !important;
+		margin: 0 !important;
+		clip: auto !important;
+		clip-path: none !important;
+		color: transparent;
+		font-size: 0;
+		cursor: pointer;
+	}
+
+	.art-lms-orders-table tbody th.check-column input[type="checkbox"],
+	.art-lms-orders-table tbody th.check-column input.art-lms-order-cb {
+		width: 1.5rem !important;
+		height: 1.5rem !important;
+		min-width: 1.5rem !important;
+	}
+
+	.art-lms-orders-table tbody th.check-column input[type="checkbox"]:checked::before {
+		width: 1.5rem !important;
+		height: 1.5rem !important;
+	}
+
+	.art-lms-order-row__id {
+		display: inline;
+		margin-right: 6px;
+		color: #1d2327;
+		font-weight: 600;
+	}
+
+	.art-lms-order-buyer {
+		align-items: stretch;
+	}
+
+	.art-lms-order-buyer__name,
+	.art-lms-order-buyer__email {
+		min-width: 0;
+		overflow-wrap: anywhere;
+	}
+
+	.art-lms-order-buyer__links {
+		gap: 0 16px;
+		font-size: 14px;
+	}
+
+	.art-lms-order-buyer__links a {
+		display: inline-flex;
+		align-items: center;
+		min-height: 36px;
+	}
+
+	.art-lms-orders-table tbody td.art-lms-actions {
+		gap: 10px;
 	}
 }
 
@@ -3041,7 +3203,7 @@ body.admin-color-light #adminmenu li.art-lms-admin-menu-stats-start.wp-has-curre
 		padding: 0;
 		border: 0;
 		line-height: 1.45;
-		word-break: break-word;
+		overflow-wrap: anywhere;
 	}
 
 	.art-lms-order-view-table code {

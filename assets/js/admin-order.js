@@ -110,6 +110,8 @@
 		}
 	}
 
+	var lastLookup = { identity: '', request: null };
+
 	function lookupBuyer($form, options) {
 		var settings = $.extend(
 			{
@@ -127,11 +129,19 @@
 			return $.Deferred().reject().promise();
 		}
 
+		// Tapping "Find" blurs the field first: reuse the request instead of sending two.
+		if (lastLookup.request && lastLookup.identity === identity) {
+			if (lastLookup.request.state() === 'pending' || settings.silent) {
+				return lastLookup.request;
+			}
+		}
+
 		if (!settings.silent) {
 			setStatus($status, artLmsAdminOrder.strings.searching, 'warning');
 		}
 
-		return $.ajax({
+		lastLookup.identity = identity;
+		lastLookup.request = $.ajax({
 			url: artLmsAdminOrder.restUrl,
 			method: 'GET',
 			beforeSend: function (xhr) {
@@ -153,8 +163,11 @@
 				}
 			})
 			.fail(function () {
+				lastLookup.request = null;
 				setStatus($status, artLmsAdminOrder.strings.lookupFailed, 'error');
 			});
+
+		return lastLookup.request;
 	}
 
 	$(function () {

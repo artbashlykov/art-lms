@@ -28,6 +28,27 @@ $trash_url          = Art_LMS_Admin_Orders::get_list_url( array( 'trash' => 1 ) 
 $trash_count        = Art_LMS_Orders::count_trashed();
 $status_labels      = Art_LMS_Orders::get_status_labels();
 $has_filters        = $filters['buyer'] || $filters['status'] || $filters['date_from'] || $filters['date_to'] || $filters['expires_from'] || $filters['expires_to'] || $filters['access_expiry'];
+$extra_filter_count = count(
+	array_filter(
+		array(
+			$filters['status'],
+			$filters['date_from'] || $filters['date_to'],
+			$filters['expires_from'] || $filters['expires_to'],
+			$filters['access_expiry'],
+		)
+	)
+);
+$current_sort       = $filters['orderby'] . ':' . strtoupper( $filters['order'] );
+$sort_options       = array(
+	'created_at:DESC'   => __( 'Сначала новые', 'art-lms' ),
+	'created_at:ASC'    => __( 'Сначала старые', 'art-lms' ),
+	'amount:DESC'       => __( 'Сумма: по убыванию', 'art-lms' ),
+	'amount:ASC'        => __( 'Сумма: по возрастанию', 'art-lms' ),
+	'buyer:ASC'         => __( 'Покупатель: А → Я', 'art-lms' ),
+	'buyer:DESC'        => __( 'Покупатель: Я → А', 'art-lms' ),
+	'status:ASC'        => __( 'По статусу', 'art-lms' ),
+	'payment_label:ASC' => __( 'По ID для платёжной системы', 'art-lms' ),
+);
 $has_orders         = ! empty( $orders );
 $access_expires_map = isset( $access_expires_map ) && is_array( $access_expires_map ) ? $access_expires_map : array();
 ?>
@@ -62,7 +83,7 @@ $access_expires_map = isset( $access_expires_map ) && is_array( $access_expires_
 		</li>
 	</ul>
 
-	<form method="get" class="art-lms-orders-filters">
+	<form method="get" class="art-lms-orders-filters<?php echo $extra_filter_count ? '' : ' is-collapsed'; ?>" id="art-lms-orders-filters">
 		<input type="hidden" name="page" value="<?php echo esc_attr( Art_LMS_Admin_Orders::PAGE_LIST ); ?>">
 		<input type="hidden" name="orderby" value="<?php echo esc_attr( $filters['orderby'] ); ?>">
 		<input type="hidden" name="order" value="<?php echo esc_attr( $filters['order'] ); ?>">
@@ -78,8 +99,23 @@ $access_expires_map = isset( $access_expires_map ) && is_array( $access_expires_
 				id="art_lms_orders_buyer"
 				class="regular-text"
 				value="<?php echo esc_attr( $filters['buyer'] ); ?>"
-				placeholder="<?php esc_attr_e( 'Email, логин или ID для платёжной системы', 'art-lms' ); ?>"
+				placeholder="<?php esc_attr_e( 'Email, логин или ID платежа', 'art-lms' ); ?>"
+				autocapitalize="off"
+				autocorrect="off"
+				spellcheck="false"
 			>
+
+			<button
+				type="button"
+				class="button art-lms-orders-filters-toggle"
+				aria-controls="art-lms-orders-filters"
+				aria-expanded="<?php echo $extra_filter_count ? 'true' : 'false'; ?>"
+			>
+				<?php esc_html_e( 'Фильтры и сортировка', 'art-lms' ); ?>
+				<?php if ( $extra_filter_count ) : ?>
+					<span class="art-lms-orders-filters-toggle__count">(<?php echo esc_html( (string) $extra_filter_count ); ?>)</span>
+				<?php endif; ?>
+			</button>
 
 			<label class="screen-reader-text" for="art_lms_orders_status"><?php esc_html_e( 'Статус', 'art-lms' ); ?></label>
 			<select name="status" id="art_lms_orders_status">
@@ -145,6 +181,15 @@ $access_expires_map = isset( $access_expires_map ) && is_array( $access_expires_
 					autocomplete="off"
 					placeholder="<?php esc_attr_e( 'гггг-мм-дд', 'art-lms' ); ?>"
 				>
+			</span>
+
+			<span class="art-lms-orders-sort">
+				<label for="art_lms_orders_sort"><?php esc_html_e( 'Сортировка', 'art-lms' ); ?></label>
+				<select id="art_lms_orders_sort" data-art-lms-orders-sort>
+					<?php foreach ( $sort_options as $sort_value => $sort_label ) : ?>
+						<option value="<?php echo esc_attr( $sort_value ); ?>" <?php selected( $current_sort, $sort_value ); ?>><?php echo esc_html( $sort_label ); ?></option>
+					<?php endforeach; ?>
+				</select>
 			</span>
 
 			<button type="submit" class="button"><?php esc_html_e( 'Найти', 'art-lms' ); ?></button>
@@ -275,6 +320,7 @@ $access_expires_map = isset( $access_expires_map ) && is_array( $access_expires_
 							</th>
 							<?php endif; ?>
 							<td class="<?php echo esc_attr( Art_LMS_Admin_Orders::get_list_column_class( 'created_at' ) ); ?>" data-label="<?php esc_attr_e( 'Дата', 'art-lms' ); ?>">
+								<span class="art-lms-order-row__id">#<?php echo esc_html( (string) (int) $order->id ); ?></span>
 								<?php echo esc_html( Art_LMS_Orders::format_admin_datetime( $order->created_at ) ); ?>
 							</td>
 							<td class="<?php echo esc_attr( Art_LMS_Admin_Orders::get_list_column_class( 'buyer' ) ); ?>" data-label="<?php esc_attr_e( 'Покупатель', 'art-lms' ); ?>">

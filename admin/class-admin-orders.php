@@ -406,6 +406,12 @@ class Art_LMS_Admin_Orders {
 						)
 					);
 					?>
+					<?php if ( 'top' === $which ) : ?>
+						<label class="art-lms-orders-select-all-mobile">
+							<input type="checkbox" class="art-lms-orders-cb-select-all">
+							<?php esc_html_e( 'Выбрать все', 'art-lms' ); ?>
+						</label>
+					<?php endif; ?>
 				</div>
 			<?php endif; ?>
 			<div class="tablenav-pages">

@@ -21,7 +21,34 @@
 			.prependTo($pane);
 	}
 
+	/**
+	 * Touch devices get the native date picker: the jQuery UI one opens under the keyboard.
+	 * Value format (yyyy-mm-dd) is the same, so the server side does not change.
+	 */
+	function useNativeDateInputs($scope) {
+		if (!window.matchMedia || !window.matchMedia('(pointer: coarse)').matches) {
+			return false;
+		}
+
+		$scope.find('.art-lms-date-input').each(function () {
+			try {
+				this.type = 'date';
+			} catch (error) {
+				return;
+			}
+
+			this.removeAttribute('placeholder');
+			$(this).addClass('is-native-date');
+		});
+
+		return true;
+	}
+
 	function initDatepickers($scope) {
+		if (useNativeDateInputs($scope)) {
+			return;
+		}
+
 		if (!$.datepicker || !artLmsAdminOrders.datepicker) {
 			return;
 		}
@@ -237,7 +264,8 @@
 			});
 		});
 
-		$(document).on('click.artLmsMobileSelect', function (event) {
+		// iOS Safari does not fire click on non-interactive areas — close on pointerdown.
+		$(document).on('pointerdown.artLmsMobileSelect', function (event) {
 			if ($(event.target).closest('.art-lms-select-wrap').length) {
 				return;
 			}
@@ -254,6 +282,35 @@
 		});
 	}
 
+	function initFilters($page) {
+		var $form = $page.find('#art-lms-orders-filters');
+
+		if (!$form.length) {
+			return;
+		}
+
+		$form.on('click', '.art-lms-orders-filters-toggle', function (event) {
+			var collapsed;
+
+			event.preventDefault();
+			$form.toggleClass('is-collapsed');
+			collapsed = $form.hasClass('is-collapsed');
+			$(this).attr('aria-expanded', collapsed ? 'false' : 'true');
+		});
+
+		$form.on('change', '[data-art-lms-orders-sort]', function () {
+			var parts = String($(this).val() || '').split(':');
+
+			if (parts.length !== 2) {
+				return;
+			}
+
+			$form.find('input[name="orderby"]').val(parts[0]);
+			$form.find('input[name="order"]').val(parts[1]);
+			$form.trigger('submit');
+		});
+	}
+
 	$(function () {
 		var $page = $('.art-lms-orders-page');
 
@@ -263,6 +320,7 @@
 
 		initDatepickers($page);
 		initBulkActions($page);
+		initFilters($page);
 		initMobileSelects($page);
 	});
 })(jQuery);

@@ -184,3 +184,39 @@
 .ui-datepicker .ui-datepicker-other-month {
 	opacity: 0.45;
 }
+
+/* Narrow windows with a mouse (touch devices use the native picker). */
+@media screen and (max-width: 782px) {
+	#ui-datepicker-div.ui-datepicker {
+		width: min(320px, calc(100vw - 24px));
+		box-sizing: border-box;
+		font-size: 16px;
+	}
+
+	.ui-datepicker table {
+		font-size: 15px;
+	}
+
+	.ui-datepicker td span,
+	.ui-datepicker td a {
+		padding: 10px 0;
+	}
+
+	.ui-datepicker .ui-datepicker-prev,
+	.ui-datepicker .ui-datepicker-next {
+		width: 40px;
+		height: 40px;
+		margin-top: -20px;
+	}
+
+	.ui-datepicker .ui-datepicker-title {
+		margin: 0 44px;
+		line-height: 40px;
+	}
+
+	.ui-datepicker .ui-datepicker-buttonpane button {
+		min-height: 40px;
+		padding: 6px 14px;
+		font-size: 14px;
+	}
+}

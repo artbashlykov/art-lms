@@ -47,7 +47,7 @@ $can_change_product = $is_new || Art_LMS_Orders::STATUS_PAID !== $order['status'
 					</tr>
 					<tr>
 						<th><?php esc_html_e( 'ID для платёжной системы', 'art-lms' ); ?></th>
-						<td><code><?php echo esc_html( $order['payment_label'] ); ?></code></td>
+						<td><code class="art-lms-break-anywhere"><?php echo esc_html( $order['payment_label'] ); ?></code></td>
 					</tr>
 					<tr>
 						<th><?php esc_html_e( 'Создан', 'art-lms' ); ?></th>
@@ -74,7 +74,7 @@ $can_change_product = $is_new || Art_LMS_Orders::STATUS_PAID !== $order['status'
 					<th scope="row"><label for="art_lms_order_buyer_identity"><?php esc_html_e( 'Email или логин', 'art-lms' ); ?></label></th>
 					<td>
 						<div class="art-lms-buyer-lookup">
-							<input type="text" name="buyer_identity" id="art_lms_order_buyer_identity" class="regular-text" value="<?php echo esc_attr( $order['buyer_identity'] ?? $order['email'] ); ?>" autocomplete="off" required>
+							<input type="text" name="buyer_identity" id="art_lms_order_buyer_identity" class="regular-text" value="<?php echo esc_attr( $order['buyer_identity'] ?? $order['email'] ); ?>" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="email" required>
 							<button type="button" class="button" id="art_lms_lookup_buyer"><?php esc_html_e( 'Найти', 'art-lms' ); ?></button>
 						</div>
 						<p class="description"><?php esc_html_e( 'Введите email или логин WordPress. Если аккаунт найден, имя и телефон подставятся автоматически.', 'art-lms' ); ?></p>
@@ -88,7 +88,7 @@ $can_change_product = $is_new || Art_LMS_Orders::STATUS_PAID !== $order['status'
 				</tr>
 				<tr>
 					<th scope="row"><label for="art_lms_order_phone"><?php esc_html_e( 'Телефон', 'art-lms' ); ?></label></th>
-					<td><input type="text" name="phone" id="art_lms_order_phone" class="regular-text" value="<?php echo esc_attr( $order['phone'] ); ?>"></td>
+					<td><input type="tel" name="phone" id="art_lms_order_phone" class="regular-text" value="<?php echo esc_attr( $order['phone'] ); ?>" inputmode="tel" autocomplete="off"></td>
 				</tr>
 				<tr>
 					<th scope="row"><label for="art_lms_order_product_id"><?php esc_html_e( 'Платёжная кнопка', 'art-lms' ); ?></label></th>
