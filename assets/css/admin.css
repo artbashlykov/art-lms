@@ -890,6 +890,10 @@
 		width: 100%;
 	}
 
+	.art-lms-orders-sort label {
+		font-weight: 600;
+	}
+
 	.art-lms-date-input.is-native-date {
 		min-height: 40px;
 	}
