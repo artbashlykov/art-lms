@@ -105,7 +105,7 @@ $user_login_val = isset( $_POST['user_login'] ) ? sanitize_text_field( wp_unslas
 		<form name="lostpasswordform" id="art-lms-lostpasswordform" action="<?php echo esc_url( Art_LMS_Custom_Password::get_lostpassword_url( $redirect_to ) ); ?>" method="post">
 			<p>
 				<label for="user_login"><?php echo esc_html( $lost['email_label'] ); ?></label>
-				<input type="text" name="user_login" id="user_login" class="input" value="<?php echo esc_attr( $user_login_val ); ?>" size="20" autocapitalize="off" autocomplete="email" required>
+				<input type="text" name="user_login" id="user_login" class="input" value="<?php echo esc_attr( $user_login_val ); ?>" size="20" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="email" autocomplete="email" required>
 			</p>
 			<?php if ( '' !== $redirect_to ) : ?>
 				<input type="hidden" name="redirect_to" value="<?php echo esc_attr( $redirect_to ); ?>">

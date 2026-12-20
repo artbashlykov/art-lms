@@ -269,20 +269,31 @@
 		var timeoutMs = config.timeoutMs || 600000;
 		var startedAt = Date.now();
 		var lastData = null;
+		var finished = false;
+		var inFlight = false;
+		var timer = null;
 
 		function scheduleNextCheck() {
-			window.setTimeout(checkStatus, pollInterval);
+			window.clearTimeout(timer);
+			timer = window.setTimeout(checkStatus, pollInterval);
 		}
 
 		function checkStatus() {
-			if (Date.now() - startedAt >= timeoutMs) {
-				renderTimeout(container, mergeDisplayData(lastData || {}), strings);
+			if (finished || inFlight) {
 				return;
 			}
+
+			window.clearTimeout(timer);
+
+			/* Past the timeout we still ask the server once before showing "timeout". */
+			var isFinalCheck = Date.now() - startedAt >= timeoutMs;
+
+			inFlight = true;
 
 			fetch(restUrl)
 				.then(function (response) {
 					if (response.status === 404) {
+						finished = true;
 						renderNotFound(container, strings);
 						return null;
 					}
@@ -290,6 +301,8 @@
 					return response.json();
 				})
 				.then(function (data) {
+					inFlight = false;
+
 					if (!data) {
 						return;
 					}
@@ -297,12 +310,19 @@
 					lastData = mergeDisplayData(data);
 
 					if (data.paid) {
+						finished = true;
 						renderPaid(container, lastData, strings);
 						return;
 					}
 
 					if (data.failed) {
+						finished = true;
 						renderFailed(container, lastData, strings);
+						return;
+					}
+
+					if (isFinalCheck) {
+						renderTimeout(container, lastData, strings);
 						return;
 					}
 
@@ -310,10 +330,24 @@
 					scheduleNextCheck();
 				})
 				.catch(function () {
+					inFlight = false;
+
+					if (isFinalCheck) {
+						renderTimeout(container, mergeDisplayData(lastData || {}), strings);
+						return;
+					}
+
 					renderPending(container, mergeDisplayData(lastData || { purchase_email_enabled: true }), strings);
 					scheduleNextCheck();
 				});
 		}
+
+		/* Buyer returns from a bank app / SBP: re-check right away, even after timeout. */
+		document.addEventListener('visibilitychange', function () {
+			if (document.visibilityState === 'visible') {
+				checkStatus();
+			}
+		});
 
 		checkStatus();
 	}

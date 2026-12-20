@@ -39,7 +39,17 @@ $lost_pw_enabled  = 'yes' === ( $form_settings['lost_password_enabled'] ?? 'yes'
 		$form_args['redirect'] = $redirect_to;
 	}
 
-	wp_login_form( $form_args );
+	$form_args['echo'] = false;
+
+	// Email/login field: no auto-capitalisation or autocorrect on mobile keyboards.
+	$login_form_html = preg_replace(
+		'/(<input[^>]*name="log")/',
+		'$1 autocapitalize="off" autocorrect="off" spellcheck="false"',
+		(string) wp_login_form( $form_args ),
+		1
+	);
+
+	echo $login_form_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Markup built and escaped by wp_login_form().
 	?>
 
 	<?php if ( $lost_pw_enabled ) : ?>

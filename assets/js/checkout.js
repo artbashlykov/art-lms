@@ -48,16 +48,37 @@
 		$feedback
 			.text('')
 			.prop('hidden', true)
-			.removeClass('is-visible');
+			.removeClass('is-visible is-info');
 	}
 
-	function showFeedback($form, message) {
+	function showFeedback($form, message, options) {
 		var $feedback = $form.find('.art-lms-checkout-form__feedback');
+		var opts = options || {};
 
 		$feedback
 			.text(message)
 			.prop('hidden', false)
+			.toggleClass('is-info', !!opts.info)
 			.addClass('is-visible');
+
+		/* On phones the message sits below the button and is often hidden by the keyboard. */
+		if (opts.scroll !== false && $feedback[0] && typeof $feedback[0].scrollIntoView === 'function') {
+			$feedback[0].scrollIntoView({ block: 'center', behavior: 'smooth' });
+		}
+	}
+
+	function focusField($form, name) {
+		var $input;
+
+		if (!name) {
+			return;
+		}
+
+		$input = $form.find('[name="' + name + '"]').first();
+
+		if ($input.length) {
+			$input.trigger('focus');
+		}
 	}
 
 	function validateForm($form) {
@@ -71,13 +92,16 @@
 			value = getFieldValue($form, field.name);
 
 			if (field.required && !value) {
-				return formatMessage('required_field', {
-					'{поле}': field.label || field.key,
-				});
+				return {
+					message: formatMessage('required_field', {
+						'{поле}': field.label || field.key,
+					}),
+					name: field.name,
+				};
 			}
 
 			if (field.input === 'email' && value && !isValidEmail(value)) {
-				return formatMessage('invalid_email');
+				return { message: formatMessage('invalid_email'), name: field.name };
 			}
 		}
 
@@ -85,17 +109,20 @@
 			consent = consents[i];
 
 			if (consent.required && !isConsentChecked($form, consent.name)) {
-				return formatMessage('consent_required', {
-					'{согласие}': consent.label || consent.key,
-				});
+				return {
+					message: formatMessage('consent_required', {
+						'{согласие}': consent.label || consent.key,
+					}),
+					name: '',
+				};
 			}
 		}
 
 		if (requirePayment && !getFieldValue($form, 'payment_gateway')) {
-			return formatMessage('payment_method_required');
+			return { message: formatMessage('payment_method_required'), name: 'payment_gateway' };
 		}
 
-		return '';
+		return null;
 	}
 
 	function collectSubmission($form) {
@@ -160,7 +187,8 @@
 				if (response && response.verification_pending) {
 					showFeedback(
 						$form,
-						response.message || (checkoutConfig.strings ? checkoutConfig.strings.verificationPending : '')
+						response.message || (checkoutConfig.strings ? checkoutConfig.strings.verificationPending : ''),
+						{ info: true }
 					);
 					setSubmitting($form, false);
 					return;
@@ -209,12 +237,20 @@
 			var error = validateForm($form);
 
 			if (error) {
-				showFeedback($form, error);
+				showFeedback($form, error.message, { scroll: !error.name });
+				focusField($form, error.name);
 				return;
 			}
 
 			clearFeedback($form);
 			submitCheckout($form);
+		});
+
+		/* Back from the payment page may restore a frozen "Создаём заказ…" button from bfcache. */
+		window.addEventListener('pageshow', function (event) {
+			if (event.persisted) {
+				setSubmitting($form, false);
+			}
 		});
 	}
 

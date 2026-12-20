@@ -115,6 +115,9 @@ $actions_class = Art_LMS_Settings::get_checkout_button_actions_class();
 						id="<?php echo esc_attr( $input_id ); ?>"
 						name="<?php echo esc_attr( $input_name ); ?>"
 						value="<?php echo esc_attr( $input_value ); ?>"
+						<?php foreach ( (array) ( $field['attrs'] ?? array() ) as $attr_name => $attr_value ) : ?>
+							<?php echo esc_attr( $attr_name ); ?>="<?php echo esc_attr( $attr_value ); ?>"
+						<?php endforeach; ?>
 						<?php if ( ! empty( $field['required'] ) ) : ?>
 							required
 						<?php endif; ?>

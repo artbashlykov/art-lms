@@ -1168,6 +1168,54 @@ class Art_LMS_Settings {
 	}
 
 	/**
+	 * HTML input type for a built-in checkout field.
+	 *
+	 * @param string $field_key Field key.
+	 * @return string
+	 */
+	public static function get_checkout_builtin_field_input_type( $field_key ) {
+		switch ( $field_key ) {
+			case 'email':
+				return 'email';
+			case 'phone':
+				return 'tel';
+			default:
+				return 'text';
+		}
+	}
+
+	/**
+	 * Mobile keyboard / autofill attributes for a built-in checkout field.
+	 *
+	 * @param string $field_key Field key.
+	 * @return array<string, string>
+	 */
+	public static function get_checkout_builtin_field_attrs( $field_key ) {
+		switch ( $field_key ) {
+			case 'email':
+				return array(
+					'autocomplete'   => 'email',
+					'inputmode'      => 'email',
+					'autocapitalize' => 'off',
+					'autocorrect'    => 'off',
+					'spellcheck'     => 'false',
+				);
+			case 'phone':
+				return array(
+					'autocomplete' => 'tel',
+					'inputmode'    => 'tel',
+				);
+			case 'full_name':
+				return array(
+					'autocomplete'   => 'name',
+					'autocapitalize' => 'words',
+				);
+			default:
+				return array();
+		}
+	}
+
+	/**
 	 * Get enabled checkout fields in display order.
 	 *
 	 * @return array[]
@@ -1188,7 +1236,8 @@ class Art_LMS_Settings {
 				'type'     => 'builtin',
 				'label'    => $field['label'] ?? '',
 				'required' => ( $field['required'] ?? 'no' ) === 'yes',
-				'input'    => 'email' === $key ? 'email' : 'text',
+				'input'    => self::get_checkout_builtin_field_input_type( $key ),
+				'attrs'    => self::get_checkout_builtin_field_attrs( $key ),
 			);
 		}
 

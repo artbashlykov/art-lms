@@ -95,34 +95,84 @@ class Art_LMS_Gateway_Yoomoney extends Art_LMS_Payment_Gateway {
 	 * @param object $order Order object.
 	 */
 	public function render_payment_redirect( $order ) {
-		$fields = $this->get_quickpay_fields( $order );
-		$meta   = $this->get_meta();
+		$fields       = $this->get_quickpay_fields( $order );
+		$meta         = $this->get_meta();
+		$checkout_url = Art_LMS_Settings::get_checkout_url( (int) $order->product_id );
+		$submit_key   = 'artLmsQuickpay_' . (int) $order->id;
 		?>
 		<!DOCTYPE html>
 		<html <?php language_attributes(); ?>>
 		<head>
 			<meta charset="<?php bloginfo( 'charset' ); ?>">
+			<meta name="viewport" content="width=device-width, initial-scale=1">
 			<title><?php esc_html_e( 'Переход к оплате…', 'art-lms' ); ?></title>
+			<style>
+				body{margin:0;padding:24px 16px;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.5;color:#0f172a;background:#f1f5f9}
+				.art-lms-quickpay{box-sizing:border-box;max-width:420px;margin:10vh auto 0;padding:20px;border:1px solid #e2e8f0;border-radius:8px;background:#fff;text-align:center}
+				.art-lms-quickpay p{margin:0 0 16px}
+				.art-lms-quickpay button{box-sizing:border-box;display:block;width:100%;min-height:48px;margin:0 0 12px;padding:12px 16px;border:0;border-radius:6px;background:#2563eb;color:#fff;font:inherit;font-weight:600;cursor:pointer}
+				.art-lms-quickpay a{display:inline-block;padding:8px 4px;color:#2563eb}
+				.art-lms-quickpay__manual[hidden]{display:none}
+			</style>
 		</head>
 		<body>
-			<p>
-				<?php
-				printf(
-					/* translators: %s: payment gateway title */
-					esc_html__( 'Переход к оплате через %s…', 'art-lms' ),
-					esc_html( $meta['title'] )
-				);
-				?>
-			</p>
-			<form id="art-lms-quickpay-form" method="POST" action="<?php echo esc_url( self::QUICKPAY_URL ); ?>">
-				<?php foreach ( $fields as $key => $value ) : ?>
-					<input type="hidden" name="<?php echo esc_attr( $key ); ?>" value="<?php echo esc_attr( $value ); ?>">
-				<?php endforeach; ?>
-				<noscript>
-					<button type="submit"><?php esc_html_e( 'Перейти к оплате', 'art-lms' ); ?></button>
-				</noscript>
-			</form>
-			<script>document.getElementById('art-lms-quickpay-form').submit();</script>
+			<div class="art-lms-quickpay">
+				<p>
+					<?php
+					printf(
+						/* translators: %s: payment gateway title */
+						esc_html__( 'Переход к оплате через %s…', 'art-lms' ),
+						esc_html( $meta['title'] )
+					);
+					?>
+				</p>
+				<form id="art-lms-quickpay-form" method="POST" action="<?php echo esc_url( self::QUICKPAY_URL ); ?>">
+					<?php foreach ( $fields as $key => $value ) : ?>
+						<input type="hidden" name="<?php echo esc_attr( $key ); ?>" value="<?php echo esc_attr( $value ); ?>">
+					<?php endforeach; ?>
+					<div class="art-lms-quickpay__manual" id="art-lms-quickpay-manual" hidden>
+						<button type="submit"><?php esc_html_e( 'Перейти к оплате', 'art-lms' ); ?></button>
+						<?php if ( $checkout_url ) : ?>
+							<a href="<?php echo esc_url( $checkout_url ); ?>"><?php esc_html_e( 'Вернуться к оформлению заказа', 'art-lms' ); ?></a>
+						<?php endif; ?>
+					</div>
+					<noscript>
+						<button type="submit"><?php esc_html_e( 'Перейти к оплате', 'art-lms' ); ?></button>
+					</noscript>
+				</form>
+			</div>
+			<script>
+			(function () {
+				var form = document.getElementById('art-lms-quickpay-form');
+				var manual = document.getElementById('art-lms-quickpay-manual');
+				var key = <?php echo wp_json_encode( $submit_key ); ?>;
+				var submitted = false;
+
+				function showManual() {
+					manual.hidden = false;
+				}
+
+				try {
+					submitted = window.sessionStorage.getItem(key) === '1';
+				} catch (e) {}
+
+				/* "Back" from YooMoney must not re-submit the form automatically. */
+				if (submitted) {
+					showManual();
+				} else {
+					try {
+						window.sessionStorage.setItem(key, '1');
+					} catch (e) {}
+					form.submit();
+				}
+
+				window.addEventListener('pageshow', function (event) {
+					if (event.persisted) {
+						showManual();
+					}
+				});
+			})();
+			</script>
 		</body>
 		</html>
 		<?php

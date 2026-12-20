@@ -681,6 +681,7 @@ a.art-lms-button.art-lms-button--size-large,
 	box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
 	font: inherit;
 	color: inherit;
+	overflow-wrap: anywhere;
 }
 
 .art-lms-checkout-page--with-theme {
@@ -693,12 +694,15 @@ a.art-lms-button.art-lms-button--size-large,
 	align-items: center;
 	justify-content: center;
 	min-height: 100vh;
+	min-height: 100svh;
 	margin: 0;
 	padding: 1.5rem;
 	background: var(--art-lms-checkout-page-bg, #f1f5f9);
 }
 
 .art-lms-checkout-page--standalone .art-lms-checkout {
+	width: 100%;
+	min-width: 0;
 	margin: 0;
 }
 
@@ -970,8 +974,57 @@ a.art-lms-button.art-lms-button--size-large,
 	font-size: 0.9375rem;
 }
 
+.art-lms-checkout-form__feedback.is-info {
+	background: #eff6ff;
+	color: #1e3a8a;
+}
+
 .art-lms-checkout-form__feedback[hidden] {
 	display: none;
+}
+
+@media (max-width: 640px) {
+	.art-lms-checkout-page--standalone {
+		align-items: flex-start;
+		padding: 12px;
+	}
+
+	.art-lms-checkout-page--with-theme {
+		padding-inline: 12px;
+	}
+
+	.art-lms-checkout {
+		padding: min(var(--art-lms-checkout-form-padding, 20px), 16px);
+	}
+
+	.art-lms-checkout > h1 {
+		font-size: min(var(--art-lms-checkout-title-font-size, 24px), 8vw);
+	}
+
+	.art-lms-checkout__summary strong {
+		font-size: min(var(--art-lms-checkout-product-name-font-size, 16px), 7vw);
+	}
+
+	.art-lms-checkout__price {
+		font-size: min(var(--art-lms-checkout-price-font-size, 16px), 9vw);
+	}
+
+	.art-lms-checkout__compare {
+		font-size: min(var(--art-lms-checkout-compare-price-font-size, 16px), 8vw);
+	}
+
+	/* iOS zooms the page on focus when the field font is below 16px. */
+	.art-lms-checkout-form__field input:not([type="checkbox"]):not([type="radio"]),
+	.art-lms-checkout-form__field select {
+		font-size: max(16px, var(--art-lms-checkout-field-input-font-size, 16px));
+	}
+
+	.art-lms-checkout-form__actions .art-lms-button {
+		display: block;
+		width: 100%;
+		min-height: 48px;
+		box-sizing: border-box;
+	}
 }
 
 .art-lms-notice {
@@ -1004,6 +1057,7 @@ a.art-lms-button.art-lms-button--size-large,
 	background: #eff6ff;
 	color: #1e3a8a;
 	line-height: 1.6;
+	overflow-wrap: anywhere;
 }
 
 .art-lms-payment-status__title {
@@ -1051,6 +1105,18 @@ a.art-lms-button.art-lms-button--size-large,
 	border-radius: 6px;
 	text-decoration: none;
 	font-weight: 600;
+}
+
+@media (max-width: 640px) {
+	.art-lms-payment-status {
+		padding: 1rem;
+	}
+
+	.art-lms-payment-status__actions .art-lms-button {
+		box-sizing: border-box;
+		width: 100%;
+		min-height: 48px;
+	}
 }
 
 .art-lms-payment-status__spinner {
@@ -1132,6 +1198,7 @@ a.art-lms-button.art-lms-button--size-large,
 	align-items: center;
 	justify-content: center;
 	min-height: 100vh;
+	min-height: 100svh;
 	padding: 24px 16px;
 	background: var(--art-lms-login-page-bg, #f1f5f9);
 }
@@ -1153,6 +1220,7 @@ a.art-lms-button.art-lms-button--size-large,
 	border-radius: var(--art-lms-login-form-radius, 8px);
 	background: var(--art-lms-login-form-bg, #fff);
 	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+	overflow-wrap: anywhere;
 }
 
 .art-lms-login__title {
@@ -1244,19 +1312,23 @@ a.art-lms-button.art-lms-button--size-large,
 	margin: 0;
 }
 
-.art-lms-login .submit {
+.art-lms-login .submit,
+.art-lms-login .login-submit {
 	margin: 0;
 }
 
-.art-lms-login--button-align-left .submit {
+.art-lms-login--button-align-left .submit,
+.art-lms-login--button-align-left .login-submit {
 	text-align: left;
 }
 
-.art-lms-login--button-align-center .submit {
+.art-lms-login--button-align-center .submit,
+.art-lms-login--button-align-center .login-submit {
 	text-align: center;
 }
 
-.art-lms-login--button-align-right .submit {
+.art-lms-login--button-align-right .submit,
+.art-lms-login--button-align-right .login-submit {
 	text-align: right;
 }
 
@@ -1366,4 +1438,33 @@ a.art-lms-button.art-lms-button--size-large,
 
 .art-lms-login__back-icon {
 	line-height: 1;
+}
+
+@media (max-width: 640px) {
+	.art-lms-login-page--standalone {
+		align-items: flex-start;
+		padding: 16px 12px;
+	}
+
+	.art-lms-login {
+		padding: min(var(--art-lms-login-form-padding, 24px), 18px);
+	}
+
+	/* iOS zooms the page on focus when the field font is below 16px. */
+	.art-lms-login .input,
+	.art-lms-login input[type="text"],
+	.art-lms-login input[type="email"],
+	.art-lms-login input[type="password"] {
+		font-size: max(16px, var(--art-lms-login-field-input-font-size, 16px));
+	}
+
+	.art-lms-login__links a,
+	.art-lms-login__back-link,
+	.art-lms-login__back-link:link,
+	.art-lms-login__back-link:visited {
+		display: inline-flex;
+		align-items: center;
+		min-height: 40px;
+		padding: 0 4px;
+	}
 }

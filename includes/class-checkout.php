@@ -470,10 +470,18 @@ class Art_LMS_Checkout {
 	}
 
 	/**
-	 * Remove theme and third-party styles from the checkout page.
+	 * Remove theme and third-party styles from the standalone checkout page.
+	 *
+	 * The "with theme" template keeps theme styles, otherwise header/footer render unstyled.
 	 */
 	public static function strip_foreign_styles() {
 		if ( ! self::is_checkout_request() ) {
+			return;
+		}
+
+		$design = Art_LMS_Settings::get_checkout_design();
+
+		if ( 'standalone' !== ( $design['template'] ?? '' ) ) {
 			return;
 		}
 
@@ -481,6 +489,7 @@ class Art_LMS_Checkout {
 			'art_lms_checkout_style_handles',
 			array(
 				'art-lms-public',
+				'art-lms-user-switching',
 				'admin-bar',
 				'dashicons',
 			)
