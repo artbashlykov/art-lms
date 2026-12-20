@@ -84,7 +84,7 @@ $site_preview_url = Art_LMS_Checkout::get_design_preview_url();
 	<div class="art-lms-panel">
 		<h2><?php esc_html_e( 'Стандартные поля', 'art-lms' ); ?></h2>
 		<p class="description"><?php esc_html_e( 'Базовые поля формы оформления.', 'art-lms' ); ?></p>
-		<table class="widefat striped art-lms-settings-table">
+		<table class="widefat striped art-lms-settings-table art-lms-table--cards">
 			<thead>
 				<tr>
 					<th><?php esc_html_e( 'Поле', 'art-lms' ); ?></th>
@@ -98,7 +98,7 @@ $site_preview_url = Art_LMS_Checkout::get_design_preview_url();
 					<?php $field = $fields[ $field_key ] ?? array(); ?>
 					<tr>
 						<td><strong><?php echo esc_html( $field_title ); ?></strong></td>
-						<td>
+						<td class="art-lms-cell--check" data-label="<?php esc_attr_e( 'Показывать', 'art-lms' ); ?>">
 							<?php if ( 'email' === $field_key ) : ?>
 								<input type="hidden" name="<?php echo esc_attr( $option ); ?>[fields][email][enabled]" value="1">
 								<?php esc_html_e( 'Всегда', 'art-lms' ); ?>
@@ -107,7 +107,7 @@ $site_preview_url = Art_LMS_Checkout::get_design_preview_url();
 								<input type="checkbox" class="art-lms-checkout-field-enabled" name="<?php echo esc_attr( $option ); ?>[fields][<?php echo esc_attr( $field_key ); ?>][enabled]" value="1" <?php checked( $field['enabled'] ?? 'no', 'yes' ); ?>>
 							<?php endif; ?>
 						</td>
-						<td>
+						<td class="art-lms-cell--check" data-label="<?php esc_attr_e( 'Обязательное', 'art-lms' ); ?>">
 							<?php if ( 'email' === $field_key ) : ?>
 								<input type="hidden" name="<?php echo esc_attr( $option ); ?>[fields][email][required]" value="1">
 								<?php esc_html_e( 'Да', 'art-lms' ); ?>
@@ -116,7 +116,7 @@ $site_preview_url = Art_LMS_Checkout::get_design_preview_url();
 								<input type="checkbox" class="art-lms-checkout-field-required" name="<?php echo esc_attr( $option ); ?>[fields][<?php echo esc_attr( $field_key ); ?>][required]" value="1" <?php checked( $field['required'] ?? 'no', 'yes' ); ?>>
 							<?php endif; ?>
 						</td>
-						<td>
+						<td data-label="<?php esc_attr_e( 'Подпись', 'art-lms' ); ?>">
 							<input
 								type="text"
 								name="<?php echo esc_attr( $option ); ?>[fields][<?php echo esc_attr( $field_key ); ?>][label]"
@@ -133,7 +133,7 @@ $site_preview_url = Art_LMS_Checkout::get_design_preview_url();
 	<div class="art-lms-panel art-lms-checkout-custom-fields" data-option="<?php echo esc_attr( $option ); ?>">
 		<h2><?php esc_html_e( 'Дополнительные поля', 'art-lms' ); ?></h2>
 		<p class="description"><?php esc_html_e( 'Добавьте любые текстовые поля для сбора данных на checkout.', 'art-lms' ); ?></p>
-		<table class="widefat striped art-lms-settings-table">
+		<table class="widefat striped art-lms-settings-table art-lms-table--cards">
 			<thead>
 				<tr>
 					<th><?php esc_html_e( 'Подпись', 'art-lms' ); ?></th>
@@ -145,7 +145,7 @@ $site_preview_url = Art_LMS_Checkout::get_design_preview_url();
 			<tbody>
 				<?php foreach ( $custom_fields as $index => $custom_field ) : ?>
 					<tr class="art-lms-custom-field-row">
-						<td>
+						<td data-label="<?php esc_attr_e( 'Подпись', 'art-lms' ); ?>">
 							<input type="hidden" name="<?php echo esc_attr( $option ); ?>[custom_fields][<?php echo esc_attr( (string) $index ); ?>][id]" value="<?php echo esc_attr( $custom_field['id'] ?? '' ); ?>">
 							<input
 								type="text"
@@ -155,11 +155,11 @@ $site_preview_url = Art_LMS_Checkout::get_design_preview_url();
 								placeholder="<?php esc_attr_e( 'Например: Telegram', 'art-lms' ); ?>"
 							>
 						</td>
-						<td>
+						<td class="art-lms-cell--check" data-label="<?php esc_attr_e( 'Показывать', 'art-lms' ); ?>">
 							<input type="hidden" name="<?php echo esc_attr( $option ); ?>[custom_fields][<?php echo esc_attr( (string) $index ); ?>][enabled]" value="0">
 							<input type="checkbox" class="art-lms-checkout-field-enabled" name="<?php echo esc_attr( $option ); ?>[custom_fields][<?php echo esc_attr( (string) $index ); ?>][enabled]" value="1" <?php checked( $custom_field['enabled'] ?? 'no', 'yes' ); ?>>
 						</td>
-						<td>
+						<td class="art-lms-cell--check" data-label="<?php esc_attr_e( 'Обязательное', 'art-lms' ); ?>">
 							<input type="hidden" name="<?php echo esc_attr( $option ); ?>[custom_fields][<?php echo esc_attr( (string) $index ); ?>][required]" value="0">
 							<input type="checkbox" class="art-lms-checkout-field-required" name="<?php echo esc_attr( $option ); ?>[custom_fields][<?php echo esc_attr( (string) $index ); ?>][required]" value="1" <?php checked( $custom_field['required'] ?? 'no', 'yes' ); ?>>
 						</td>
@@ -180,7 +180,7 @@ $site_preview_url = Art_LMS_Checkout::get_design_preview_url();
 		<p class="description">
 			<?php esc_html_e( 'Поле «Текст ссылки» автоматически становится ссылкой на выбранную страницу и добавляется к основному тексту.', 'art-lms' ); ?>
 		</p>
-		<table class="widefat striped art-lms-settings-table art-lms-checkout-consents-table">
+		<table class="widefat striped art-lms-settings-table art-lms-checkout-consents-table art-lms-table--cards">
 			<thead>
 				<tr>
 					<th><?php esc_html_e( 'Согласие', 'art-lms' ); ?></th>
@@ -197,13 +197,13 @@ $site_preview_url = Art_LMS_Checkout::get_design_preview_url();
 					<?php $consent = $consents[ $consent_key ] ?? array(); ?>
 					<tr class="art-lms-consent-row art-lms-consent-row--builtin" data-consent-key="<?php echo esc_attr( $consent_key ); ?>">
 						<td><strong><?php echo esc_html( $consent_title ); ?></strong></td>
-						<td>
+						<td class="art-lms-cell--check" data-label="<?php esc_attr_e( 'Показывать', 'art-lms' ); ?>">
 							<input type="checkbox" name="<?php echo esc_attr( $option ); ?>[consents][<?php echo esc_attr( $consent_key ); ?>][enabled]" value="1" <?php checked( $consent['enabled'] ?? 'yes', 'yes' ); ?>>
 						</td>
-						<td>
+						<td class="art-lms-cell--check" data-label="<?php esc_attr_e( 'Обязательное', 'art-lms' ); ?>">
 							<input type="checkbox" name="<?php echo esc_attr( $option ); ?>[consents][<?php echo esc_attr( $consent_key ); ?>][required]" value="1" <?php checked( $consent['required'] ?? 'yes', 'yes' ); ?>>
 						</td>
-						<td>
+						<td data-label="<?php esc_attr_e( 'Текст', 'art-lms' ); ?>">
 							<input
 								type="text"
 								class="regular-text art-lms-consent-text"
@@ -211,7 +211,7 @@ $site_preview_url = Art_LMS_Checkout::get_design_preview_url();
 								value="<?php echo esc_attr( Art_LMS_Settings::normalize_checkout_consent_text( $consent['text'] ?? '' ) ); ?>"
 							>
 						</td>
-						<td>
+						<td data-label="<?php esc_attr_e( 'Текст ссылки', 'art-lms' ); ?>">
 							<input
 								type="text"
 								class="regular-text art-lms-consent-link-text"
@@ -219,7 +219,7 @@ $site_preview_url = Art_LMS_Checkout::get_design_preview_url();
 								value="<?php echo esc_attr( $consent['link_text'] ?? '' ); ?>"
 							>
 						</td>
-						<td>
+						<td data-label="<?php esc_attr_e( 'Страница', 'art-lms' ); ?>">
 							<?php
 							wp_dropdown_pages(
 								array(
@@ -237,7 +237,7 @@ $site_preview_url = Art_LMS_Checkout::get_design_preview_url();
 				<?php endforeach; ?>
 				<?php foreach ( $custom_consents as $index => $consent ) : ?>
 					<tr class="art-lms-consent-row art-lms-consent-row--custom art-lms-custom-consent-row">
-						<td>
+						<td data-label="<?php esc_attr_e( 'Согласие', 'art-lms' ); ?>">
 							<input type="hidden" name="<?php echo esc_attr( $option ); ?>[custom_consents][<?php echo esc_attr( (string) $index ); ?>][id]" value="<?php echo esc_attr( $consent['id'] ?? '' ); ?>">
 							<input
 								type="text"
@@ -247,13 +247,13 @@ $site_preview_url = Art_LMS_Checkout::get_design_preview_url();
 								placeholder="<?php esc_attr_e( 'Название согласия', 'art-lms' ); ?>"
 							>
 						</td>
-						<td>
+						<td class="art-lms-cell--check" data-label="<?php esc_attr_e( 'Показывать', 'art-lms' ); ?>">
 							<input type="checkbox" name="<?php echo esc_attr( $option ); ?>[custom_consents][<?php echo esc_attr( (string) $index ); ?>][enabled]" value="1" <?php checked( $consent['enabled'] ?? 'yes', 'yes' ); ?>>
 						</td>
-						<td>
+						<td class="art-lms-cell--check" data-label="<?php esc_attr_e( 'Обязательное', 'art-lms' ); ?>">
 							<input type="checkbox" name="<?php echo esc_attr( $option ); ?>[custom_consents][<?php echo esc_attr( (string) $index ); ?>][required]" value="1" <?php checked( $consent['required'] ?? 'yes', 'yes' ); ?>>
 						</td>
-						<td>
+						<td data-label="<?php esc_attr_e( 'Текст', 'art-lms' ); ?>">
 							<input
 								type="text"
 								class="regular-text art-lms-consent-text"
@@ -261,7 +261,7 @@ $site_preview_url = Art_LMS_Checkout::get_design_preview_url();
 								value="<?php echo esc_attr( Art_LMS_Settings::normalize_checkout_consent_text( $consent['text'] ?? '' ) ); ?>"
 							>
 						</td>
-						<td>
+						<td data-label="<?php esc_attr_e( 'Текст ссылки', 'art-lms' ); ?>">
 							<input
 								type="text"
 								class="regular-text art-lms-consent-link-text"
@@ -269,7 +269,7 @@ $site_preview_url = Art_LMS_Checkout::get_design_preview_url();
 								value="<?php echo esc_attr( $consent['link_text'] ?? '' ); ?>"
 							>
 						</td>
-						<td class="art-lms-consent-page-cell">
+						<td class="art-lms-consent-page-cell" data-label="<?php esc_attr_e( 'Страница', 'art-lms' ); ?>">
 							<?php
 							wp_dropdown_pages(
 								array(
@@ -302,7 +302,7 @@ $site_preview_url = Art_LMS_Checkout::get_design_preview_url();
 		$form_messages   = Art_LMS_Settings::get_checkout_form_messages();
 		$message_catalog = Art_LMS_Settings::get_checkout_form_message_catalog();
 		?>
-		<table class="widefat striped art-lms-settings-table art-lms-checkout-messages-table">
+		<table class="widefat striped art-lms-settings-table art-lms-checkout-messages-table art-lms-table--cards">
 			<thead>
 				<tr>
 					<th><?php esc_html_e( 'Ситуация', 'art-lms' ); ?></th>
@@ -319,7 +319,7 @@ $site_preview_url = Art_LMS_Checkout::get_design_preview_url();
 								<p class="description"><?php echo esc_html( $message_meta['description'] ); ?></p>
 							<?php endif; ?>
 						</td>
-						<td>
+						<td data-label="<?php esc_attr_e( 'Сообщение', 'art-lms' ); ?>">
 							<textarea
 								class="large-text art-lms-checkout-message-input"
 								id="art_lms_checkout_message_<?php echo esc_attr( $message_key ); ?>"
@@ -348,8 +348,9 @@ $site_preview_url = Art_LMS_Checkout::get_design_preview_url();
 
 		</div>
 
-		<aside class="art-lms-checkout-settings-preview" aria-label="<?php esc_attr_e( 'Предпросмотр формы', 'art-lms' ); ?>">
+		<aside class="art-lms-checkout-settings-preview art-lms-mobile-preview is-collapsed" aria-label="<?php esc_attr_e( 'Предпросмотр формы', 'art-lms' ); ?>">
 			<div class="art-lms-panel art-lms-checkout-preview-panel">
+				<?php Art_LMS_Admin_Settings::render_mobile_preview_toggle(); ?>
 				<div class="art-lms-checkout-design-preview-panel__header">
 					<div>
 						<h2><?php esc_html_e( 'Предпросмотр формы', 'art-lms' ); ?></h2>
@@ -375,15 +376,15 @@ $site_preview_url = Art_LMS_Checkout::get_design_preview_url();
 
 <script type="text/html" id="tmpl-art-lms-custom-field-row">
 	<tr class="art-lms-custom-field-row">
-		<td>
+		<td data-label="<?php echo esc_attr__( 'Подпись', 'art-lms' ); ?>">
 			<input type="hidden" name="{{option}}[custom_fields][{{index}}][id]" value="{{id}}">
 			<input type="text" name="{{option}}[custom_fields][{{index}}][label]" value="" class="regular-text" placeholder="<?php echo esc_attr__( 'Например: Telegram', 'art-lms' ); ?>">
 		</td>
-		<td>
+		<td class="art-lms-cell--check" data-label="<?php echo esc_attr__( 'Показывать', 'art-lms' ); ?>">
 			<input type="hidden" name="{{option}}[custom_fields][{{index}}][enabled]" value="0">
 			<input type="checkbox" class="art-lms-checkout-field-enabled" name="{{option}}[custom_fields][{{index}}][enabled]" value="1" checked>
 		</td>
-		<td>
+		<td class="art-lms-cell--check" data-label="<?php echo esc_attr__( 'Обязательное', 'art-lms' ); ?>">
 			<input type="hidden" name="{{option}}[custom_fields][{{index}}][required]" value="0">
 			<input type="checkbox" class="art-lms-checkout-field-required" name="{{option}}[custom_fields][{{index}}][required]" value="1">
 		</td>
@@ -395,23 +396,23 @@ $site_preview_url = Art_LMS_Checkout::get_design_preview_url();
 
 <script type="text/html" id="tmpl-art-lms-custom-consent-row">
 	<tr class="art-lms-consent-row art-lms-consent-row--custom art-lms-custom-consent-row">
-		<td>
+		<td data-label="<?php echo esc_attr__( 'Согласие', 'art-lms' ); ?>">
 			<input type="hidden" name="{{option}}[custom_consents][{{index}}][id]" value="{{id}}">
 			<input type="text" class="regular-text art-lms-consent-label" name="{{option}}[custom_consents][{{index}}][label]" value="" placeholder="<?php echo esc_attr__( 'Название согласия', 'art-lms' ); ?>">
 		</td>
-		<td>
+		<td class="art-lms-cell--check" data-label="<?php echo esc_attr__( 'Показывать', 'art-lms' ); ?>">
 			<input type="checkbox" name="{{option}}[custom_consents][{{index}}][enabled]" value="1" checked>
 		</td>
-		<td>
+		<td class="art-lms-cell--check" data-label="<?php echo esc_attr__( 'Обязательное', 'art-lms' ); ?>">
 			<input type="checkbox" name="{{option}}[custom_consents][{{index}}][required]" value="1" checked>
 		</td>
-		<td>
+		<td data-label="<?php echo esc_attr__( 'Текст', 'art-lms' ); ?>">
 			<input type="text" class="regular-text art-lms-consent-text" name="{{option}}[custom_consents][{{index}}][text]" value="<?php echo esc_attr__( 'Я согласен с', 'art-lms' ); ?>">
 		</td>
-		<td>
+		<td data-label="<?php echo esc_attr__( 'Текст ссылки', 'art-lms' ); ?>">
 			<input type="text" class="regular-text art-lms-consent-link-text" name="{{option}}[custom_consents][{{index}}][link_text]" value="">
 		</td>
-		<td class="art-lms-consent-page-cell"></td>
+		<td class="art-lms-consent-page-cell" data-label="<?php echo esc_attr__( 'Страница', 'art-lms' ); ?>"></td>
 		<td>
 			<button type="button" class="button-link-delete art-lms-remove-custom-consent"><?php echo esc_html__( 'Удалить', 'art-lms' ); ?></button>
 		</td>

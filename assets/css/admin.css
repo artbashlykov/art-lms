@@ -3944,3 +3944,142 @@ body.admin-color-light #adminmenu li.art-lms-admin-menu-stats-start.wp-has-curre
 		text-align: center;
 	}
 }
+
+/* Login preview: inline padding (up to 80px) must not push the form past the canvas. */
+.art-lms-settings-login-page .art-lms-login-preview__form {
+	box-sizing: border-box;
+	max-width: 100%;
+}
+
+.art-lms-mobile-preview__toggle {
+	display: none !important;
+}
+
+/* -------------------------------------------------------------------------
+   Settings: checkout form tabs, login / password, previews.
+   ------------------------------------------------------------------------- */
+@media screen and (max-width: 782px) {
+	/* Live preview: collapsed block above the form instead of the very bottom. */
+	.art-lms-mobile-preview {
+		order: -1;
+	}
+
+	.art-lms-mobile-preview .art-lms-panel {
+		margin-bottom: 12px;
+	}
+
+	.art-lms-mobile-preview__toggle {
+		display: flex !important;
+		align-items: center;
+		justify-content: center;
+		width: 100%;
+		min-height: 44px;
+		margin: 0 0 12px !important;
+	}
+
+	.art-lms-mobile-preview.is-collapsed .art-lms-mobile-preview__toggle {
+		margin-bottom: 0 !important;
+	}
+
+	.art-lms-mobile-preview.is-collapsed .art-lms-panel > :not(.art-lms-mobile-preview__toggle) {
+		display: none !important;
+	}
+
+	.art-lms-checkout-design-preview-canvas,
+	.art-lms-settings-login-page .art-lms-login-preview__canvas {
+		padding: 8px;
+	}
+
+	.art-lms-checkout-design-preview-frame[data-template="standalone"] .art-lms-checkout-design-preview-canvas {
+		min-height: 0;
+	}
+
+	/* Checkout settings tables as cards. */
+	.art-lms-checkout-consents,
+	.art-lms-checkout-messages-table,
+	.art-lms-settings-table {
+		overflow-x: visible;
+	}
+
+	.art-lms-settings-table.art-lms-table--cards tr {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 20px;
+	}
+
+	.art-lms-settings-table.art-lms-table--cards td {
+		flex: 1 1 100%;
+	}
+
+	.art-lms-settings-table.art-lms-table--cards td.art-lms-cell--check {
+		display: flex;
+		flex: 0 0 auto;
+		align-items: center;
+		gap: 8px;
+		width: auto !important;
+		min-height: 44px;
+	}
+
+	.art-lms-settings-table.art-lms-table--cards td.art-lms-cell--check::before {
+		content: attr(data-label) ":";
+		order: 0;
+		margin: 0;
+		color: #50575e;
+		font-size: 14px;
+		font-weight: 400;
+	}
+
+	.art-lms-settings-table.art-lms-table--cards td:empty {
+		display: none;
+	}
+
+	.art-lms-settings-table.art-lms-table--cards td:first-child strong {
+		font-size: 15px;
+	}
+
+	.art-lms-settings-table.art-lms-table--cards td .button-link-delete {
+		padding-left: 0;
+	}
+
+	.art-lms-settings-table.art-lms-table--cards .art-lms-checkout-message-reset {
+		min-height: 40px;
+	}
+
+	.art-lms-settings-table.art-lms-table--cards .description {
+		margin: 4px 0 0;
+	}
+
+	/* "domain/" on its own line, then "slug /" in one row. */
+	.art-lms-checkout-slug-field,
+	.art-lms-settings-login-page .art-lms-login-slug-field,
+	.art-lms-settings-password-page .art-lms-login-slug-field {
+		max-width: 100%;
+	}
+
+	.art-lms-checkout-slug-field__prefix,
+	.art-lms-login-slug-field__prefix {
+		flex: 1 1 100%;
+		overflow-wrap: anywhere;
+		word-break: normal;
+	}
+
+	.art-lms-admin .form-table .art-lms-checkout-slug-field input[type="text"],
+	.art-lms-admin .form-table .art-lms-login-slug-field input[type="text"] {
+		flex: 1 1 0;
+		width: auto !important;
+		max-width: none !important;
+		min-width: 0 !important;
+	}
+
+	/* Login preview URL + copy. */
+	.art-lms-settings-login-page .art-lms-login-preview__url-copy.button {
+		width: 40px;
+		height: 40px;
+		min-height: 40px;
+	}
+
+	/* Long email templates: shorter by default, still resizable. */
+	.art-lms-admin textarea[rows="14"] {
+		height: 14em;
+	}
+}

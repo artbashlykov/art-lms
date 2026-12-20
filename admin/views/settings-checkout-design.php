@@ -340,8 +340,9 @@ $site_preview_url = Art_LMS_Checkout::get_design_preview_url();
 			<?php submit_button(); ?>
 		</div>
 
-		<aside class="art-lms-checkout-design-preview-wrap" aria-label="<?php esc_attr_e( 'Предпросмотр формы', 'art-lms' ); ?>">
+		<aside class="art-lms-checkout-design-preview-wrap art-lms-mobile-preview is-collapsed" aria-label="<?php esc_attr_e( 'Предпросмотр формы', 'art-lms' ); ?>">
 			<div class="art-lms-panel art-lms-checkout-preview-panel">
+				<?php Art_LMS_Admin_Settings::render_mobile_preview_toggle(); ?>
 				<div class="art-lms-checkout-design-preview-panel__header">
 					<div>
 						<h2><?php esc_html_e( 'Предпросмотр формы', 'art-lms' ); ?></h2>

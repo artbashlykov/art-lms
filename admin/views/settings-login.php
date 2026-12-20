@@ -627,8 +627,9 @@ $preview_form_style   = sprintf(
 				<?php submit_button(); ?>
 			</div>
 
-			<aside class="art-lms-login-settings-preview-wrap" aria-label="<?php esc_attr_e( 'Предпросмотр формы входа', 'art-lms' ); ?>">
+			<aside class="art-lms-login-settings-preview-wrap art-lms-mobile-preview is-collapsed" aria-label="<?php esc_attr_e( 'Предпросмотр формы входа', 'art-lms' ); ?>">
 				<div class="art-lms-panel art-lms-login-settings-preview-panel">
+					<?php Art_LMS_Admin_Settings::render_mobile_preview_toggle(); ?>
 					<div class="art-lms-login-settings-preview-panel__header">
 						<h2><?php esc_html_e( 'Предпросмотр', 'art-lms' ); ?></h2>
 						<p class="description"><?php esc_html_e( 'Так форма будет выглядеть на сайте после включения и сохранения настроек.', 'art-lms' ); ?></p>

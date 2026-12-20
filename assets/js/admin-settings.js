@@ -127,6 +127,20 @@
 			});
 	});
 
+	$(document).on('click', '.art-lms-mobile-preview__toggle', function (event) {
+		var $button = $(this);
+		var $preview = $button.closest('.art-lms-mobile-preview');
+		var collapsed;
+
+		event.preventDefault();
+		$preview.toggleClass('is-collapsed');
+		collapsed = $preview.hasClass('is-collapsed');
+
+		$button
+			.attr('aria-expanded', collapsed ? 'false' : 'true')
+			.text($button.attr(collapsed ? 'data-show-label' : 'data-hide-label') || $button.text());
+	});
+
 	$(function () {
 		$('.art-lms-admin .nav-tab-wrapper').each(function () {
 			var active = this.querySelector('.nav-tab-active');

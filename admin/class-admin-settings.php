@@ -204,6 +204,21 @@ class Art_LMS_Admin_Settings {
 	}
 
 	/**
+	 * Phone-only button that expands a live preview (shown collapsed above the form on ≤782px).
+	 */
+	public static function render_mobile_preview_toggle() {
+		$show = __( 'Показать превью', 'art-lms' );
+		$hide = __( 'Скрыть превью', 'art-lms' );
+
+		printf(
+			'<button type="button" class="button art-lms-mobile-preview__toggle" aria-expanded="false" data-show-label="%1$s" data-hide-label="%2$s">%3$s</button>',
+			esc_attr( $show ),
+			esc_attr( $hide ),
+			esc_html( $show )
+		);
+	}
+
+	/**
 	 * Build admin URL for a settings tab.
 	 *
 	 * @param string $page Admin page slug.
