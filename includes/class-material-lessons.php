@@ -165,7 +165,8 @@ class Art_LMS_Material_Lessons {
 			$html = $wp_embed->autoembed( $html );
 		}
 
-		return $html;
+		// Linked VK/Rutube URLs are not converted by autoembed; do it before players are deferred.
+		return Art_LMS_Embeds::convert_content( $html );
 	}
 
 	/**

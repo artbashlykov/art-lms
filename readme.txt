@@ -4,7 +4,7 @@ Tags: lms, elearning, payments, digital products, checkout
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.18.27
+Stable tag: 2.18.28
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -21,6 +21,7 @@ Main features:
 * Customer account area
 * Multiple payment gateway support
 * Sales and order statistics in the admin area
+* Automatic players for standalone VK and Rutube video links on the site
 
 == External services ==
 
@@ -42,6 +43,8 @@ Supported payment gateways:
 The plugin also includes a **Test** gateway for development; it does not contact external payment services.
 
 Payment providers may send payment status notifications (webhooks) back to your WordPress site so the plugin can mark orders as paid and grant access to purchased materials.
+
+When a published page contains a standalone VK video link, the site asks VK for the player address of that video. The request contains only the video URL. The visitor's browser then loads the player from VK. A Rutube player address is built from the link, and the visitor's browser loads the player from Rutube. See [VK terms](https://vk.com/terms) and [Rutube](https://rutube.ru/).
 
 == Installation ==
 
@@ -84,6 +87,9 @@ When a customer completes checkout with a live payment gateway enabled, the plug
 By default, no. If you enable **Delete all plugin data when uninstalling ART LMS** in the general plugin settings and then delete the plugin from the Plugins screen, the plugin removes its custom database tables, settings, materials, payment buttons, order/access records, plugin-specific user meta, and the `art_lms_customer` role. WordPress pages you selected in the settings are not deleted.
 
 == Changelog ==
+
+= 2.18.28 =
+* Content: a standalone VK or Rutube video link becomes an embedded player on site pages while ART LMS is active.
 
 = 2.18.27 =
 * Mobile: checkout, payment status, YooMoney redirect and login screens adapted for phones (16px fields, full-width buttons, correct keyboards).

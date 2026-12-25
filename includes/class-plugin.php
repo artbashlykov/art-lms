@@ -52,6 +52,7 @@ class Art_LMS_Plugin {
 		require_once ART_LMS_PLUGIN_DIR . 'includes/class-formatting.php';
 		require_once ART_LMS_PLUGIN_DIR . 'includes/class-materials.php';
 		require_once ART_LMS_PLUGIN_DIR . 'includes/class-material-lessons.php';
+		require_once ART_LMS_PLUGIN_DIR . 'includes/class-embeds.php';
 		require_once ART_LMS_PLUGIN_DIR . 'includes/class-protected-media.php';
 		require_once ART_LMS_PLUGIN_DIR . 'includes/class-payment-buttons.php';
 		require_once ART_LMS_PLUGIN_DIR . 'includes/class-orders.php';
@@ -128,6 +129,7 @@ class Art_LMS_Plugin {
 		Art_LMS_Frontend_Seo::init();
 		Art_LMS_Cache_Control::init();
 		Art_LMS_Materials::init();
+		Art_LMS_Embeds::init();
 		Art_LMS_Protected_Media::init();
 		Art_LMS_Payment_Buttons::init();
 		Art_LMS_Orders::init();

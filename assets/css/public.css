@@ -503,8 +503,8 @@
 	max-width: 100%;
 }
 
-.art-lms-course__lesson-content :not(.wp-block-embed__wrapper) > iframe:is([src*="youtube"], [src*="youtu.be"], [src*="vimeo"], [src*="kinescope"], [src*="rutube"], [src*="vk.com/video_ext"], [src*="vkvideo"], [src*="dzen"], [src*="boosty"]),
-.art-lms-course__lesson-content :not(.wp-block-embed__wrapper) > iframe:is([data-art-lms-embed-src*="youtube"], [data-art-lms-embed-src*="youtu.be"], [data-art-lms-embed-src*="vimeo"], [data-art-lms-embed-src*="kinescope"], [data-art-lms-embed-src*="rutube"], [data-art-lms-embed-src*="vk.com/video_ext"], [data-art-lms-embed-src*="vkvideo"], [data-art-lms-embed-src*="dzen"], [data-art-lms-embed-src*="boosty"]) {
+.art-lms-course__lesson-content :not(.wp-block-embed__wrapper) > iframe:is([src*="youtube"], [src*="youtu.be"], [src*="vimeo"], [src*="kinescope"], [src*="rutube"], [src*="vk.com/video_ext"], [src*="vk.ru/video_ext"], [src*="vkvideo"], [src*="dzen"], [src*="boosty"]),
+.art-lms-course__lesson-content :not(.wp-block-embed__wrapper) > iframe:is([data-art-lms-embed-src*="youtube"], [data-art-lms-embed-src*="youtu.be"], [data-art-lms-embed-src*="vimeo"], [data-art-lms-embed-src*="kinescope"], [data-art-lms-embed-src*="rutube"], [data-art-lms-embed-src*="vk.com/video_ext"], [data-art-lms-embed-src*="vk.ru/video_ext"], [data-art-lms-embed-src*="vkvideo"], [data-art-lms-embed-src*="dzen"], [data-art-lms-embed-src*="boosty"]) {
 	width: 100%;
 	height: auto;
 	aspect-ratio: 16 / 9;
