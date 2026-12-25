@@ -37,7 +37,7 @@ class Art_LMS_Statistics {
 			self::PERIOD_7   => __( '7 дней', 'art-lms' ),
 			self::PERIOD_30  => __( '30 дней', 'art-lms' ),
 			self::PERIOD_90  => __( '90 дней', 'art-lms' ),
-			self::PERIOD_ALL => __( 'Всё время', 'art-lms' ),
+			self::PERIOD_ALL => __( 'Все время', 'art-lms' ),
 		);
 	}
 

@@ -113,7 +113,7 @@ $preview_form_style   = sprintf(
 					<summary class="art-lms-collapsible-panel__summary"><?php esc_html_e( 'Дизайн формы', 'art-lms' ); ?></summary>
 					<div class="art-lms-collapsible-panel__content">
 					<p class="description">
-						<?php esc_html_e( 'Цвета применяются на странице входа только при включённой собственной форме. Можно выбрать оттенок или ввести код в формате #RRGGBB, например #f1f5f9.', 'art-lms' ); ?>
+						<?php esc_html_e( 'Цвета применяются на странице входа только при включенной собственной форме. Можно выбрать оттенок или ввести код в формате #RRGGBB, например #f1f5f9.', 'art-lms' ); ?>
 					</p>
 					<table class="form-table" role="presentation">
 						<tr>
@@ -469,7 +469,7 @@ $preview_form_style   = sprintf(
 					<summary class="art-lms-collapsible-panel__summary"><?php esc_html_e( 'Настройки формы', 'art-lms' ); ?></summary>
 					<div class="art-lms-collapsible-panel__content">
 					<p class="description">
-						<?php esc_html_e( 'Тексты и элементы формы применяются только при включённой собственной странице входа.', 'art-lms' ); ?>
+						<?php esc_html_e( 'Тексты и элементы формы применяются только при включенной собственной странице входа.', 'art-lms' ); ?>
 					</p>
 					<table class="form-table" role="presentation">
 						<tr>

@@ -20,6 +20,19 @@ class Art_LMS_Protected_Media {
 
 	const REWRITE_VERSION_OPTION = 'art_lms_protected_media_rewrite_version';
 
+	const PRIVATE_STORAGE_OPTION = 'art_lms_private_media_ready';
+
+	const PRIVATE_STORAGE_VERSION = '3';
+
+	const PRIVATE_DIR_NAME = 'art-lms-private-media';
+
+	/**
+	 * Cached attachment fingerprints for the current request.
+	 *
+	 * @var array<int, string>
+	 */
+	private static $attachment_fingerprints = array();
+
 	/**
 	 * Register hooks.
 	 *
@@ -32,12 +45,21 @@ class Art_LMS_Protected_Media {
 		add_filter( 'query_vars', array( __CLASS__, 'register_query_var' ) );
 		add_action( 'parse_request', array( __CLASS__, 'parse_media_request' ), 0 );
 		add_action( 'save_post_' . Art_LMS_Materials::POST_TYPE, array( __CLASS__, 'sync_material_attachments' ), 20, 2 );
+		add_action( 'save_post_' . Art_LMS_Course_Builder::BLOCK_POST_TYPE, array( __CLASS__, 'sync_course_item_attachments' ), 30, 2 );
+		add_action( 'save_post_' . Art_LMS_Course_Builder::LESSON_POST_TYPE, array( __CLASS__, 'sync_course_item_attachments' ), 30, 2 );
 		add_action( 'before_delete_post', array( __CLASS__, 'cleanup_deleted_material' ) );
+		add_action( 'deleted_post', array( __CLASS__, 'cleanup_deleted_course_item' ), 10, 2 );
 		add_action( 'template_redirect', array( __CLASS__, 'maybe_serve_protected_media' ), 0 );
 		add_action( 'template_redirect', array( __CLASS__, 'maybe_protect_attachment_page' ), 1 );
 		add_action( 'template_redirect', array( __CLASS__, 'maybe_block_direct_upload_request' ), 0 );
+		add_action( 'init', array( __CLASS__, 'maybe_migrate_protected_files' ), 30 );
 		add_filter( 'the_content', array( __CLASS__, 'filter_material_content_urls' ), 20 );
 		add_filter( 'rest_pre_dispatch', array( __CLASS__, 'rest_guard_attachment' ), 10, 3 );
+		add_filter( 'get_attached_file', array( __CLASS__, 'filter_attached_file' ), 10, 2 );
+		add_filter( 'wp_get_attachment_url', array( __CLASS__, 'filter_attachment_url' ), 10, 2 );
+		add_filter( 'wp_calculate_image_srcset', array( __CLASS__, 'filter_image_srcset' ), 10, 2 );
+		add_filter( 'wp_generate_attachment_metadata', array( __CLASS__, 'filter_generated_attachment_metadata' ), 20, 2 );
+		add_action( 'delete_attachment', array( __CLASS__, 'cleanup_deleted_attachment' ) );
 	}
 
 	/**
@@ -184,8 +206,59 @@ class Art_LMS_Protected_Media {
 			return;
 		}
 
+		self::sync_material_tree( $post_id );
+	}
+
+	/**
+	 * Sync attachments when a block or lesson is saved.
+	 *
+	 * @param int     $post_id Post ID.
+	 * @param WP_Post $post    Post object.
+	 */
+	public static function sync_course_item_attachments( $post_id, $post ) {
+		if ( ! $post instanceof WP_Post ) {
+			return;
+		}
+
+		if ( wp_is_post_revision( $post_id ) || wp_is_post_autosave( $post_id ) ) {
+			return;
+		}
+
+		$material_id = Art_LMS_Course_Builder::get_item_material_id( (int) $post_id );
+
+		if ( $material_id ) {
+			self::sync_material_tree( $material_id );
+		}
+	}
+
+	/**
+	 * Rebuild the protected attachment list for a material and its course items.
+	 *
+	 * @param int $material_id Material ID.
+	 */
+	public static function sync_material_tree( $material_id ) {
+		$material_id = absint( $material_id );
+		$post        = $material_id ? get_post( $material_id ) : null;
+
+		if ( ! $post instanceof WP_Post || Art_LMS_Materials::POST_TYPE !== $post->post_type ) {
+			return;
+		}
+
 		$new_ids = self::collect_attachment_ids_from_content( (string) $post->post_content );
-		$old_ids = get_post_meta( $post_id, self::MATERIAL_ATTACHMENT_META, true );
+
+		if ( class_exists( 'Art_LMS_Course_Builder' ) ) {
+			foreach ( Art_LMS_Course_Builder::get_blocks( $material_id ) as $block ) {
+				$new_ids = array_merge( $new_ids, self::collect_attachment_ids_from_content( (string) $block->post_content ) );
+
+				foreach ( Art_LMS_Course_Builder::get_lessons( (int) $block->ID ) as $lesson ) {
+					$new_ids = array_merge( $new_ids, self::collect_attachment_ids_from_content( (string) $lesson->post_content ) );
+				}
+			}
+		}
+
+		$new_ids = array_values( array_unique( array_filter( array_map( 'absint', $new_ids ) ) ) );
+		$new_ids = self::expand_with_duplicate_attachments( $new_ids );
+		$old_ids = get_post_meta( $material_id, self::MATERIAL_ATTACHMENT_META, true );
 
 		if ( ! is_array( $old_ids ) ) {
 			$old_ids = array();
@@ -195,14 +268,52 @@ class Art_LMS_Protected_Media {
 		$new_ids = array_map( 'absint', $new_ids );
 
 		foreach ( array_diff( $old_ids, $new_ids ) as $attachment_id ) {
-			self::unlink_attachment_from_material( $attachment_id, $post_id );
+			self::unlink_attachment_from_material( $attachment_id, $material_id );
 		}
 
 		foreach ( array_diff( $new_ids, $old_ids ) as $attachment_id ) {
-			self::link_attachment_to_material( $attachment_id, $post_id );
+			self::link_attachment_to_material( $attachment_id, $material_id );
 		}
 
-		update_post_meta( $post_id, self::MATERIAL_ATTACHMENT_META, $new_ids );
+		update_post_meta( $material_id, self::MATERIAL_ATTACHMENT_META, $new_ids );
+	}
+
+	/**
+	 * Rebuild material attachments after a block or lesson is deleted.
+	 *
+	 * @param int          $post_id Post ID.
+	 * @param WP_Post|null $post    Deleted post.
+	 */
+	public static function cleanup_deleted_course_item( $post_id, $post = null ) {
+		unset( $post_id );
+
+		if ( ! $post instanceof WP_Post ) {
+			return;
+		}
+
+		if ( ! in_array( $post->post_type, array( Art_LMS_Course_Builder::BLOCK_POST_TYPE, Art_LMS_Course_Builder::LESSON_POST_TYPE ), true ) ) {
+			return;
+		}
+
+		$material_id = absint( get_post_meta( $post->ID, Art_LMS_Course_Builder::META_MATERIAL_ID, true ) );
+
+		if ( ! $material_id && Art_LMS_Course_Builder::BLOCK_POST_TYPE === $post->post_type ) {
+			$material_id = absint( $post->post_parent );
+		}
+
+		if ( ! $material_id && Art_LMS_Course_Builder::LESSON_POST_TYPE === $post->post_type ) {
+			$block_id = absint( get_post_meta( $post->ID, Art_LMS_Course_Builder::META_BLOCK_ID, true ) );
+
+			if ( ! $block_id ) {
+				$block_id = absint( $post->post_parent );
+			}
+
+			$material_id = $block_id ? Art_LMS_Course_Builder::get_item_material_id( $block_id ) : 0;
+		}
+
+		if ( $material_id ) {
+			self::sync_material_tree( $material_id );
+		}
 	}
 
 	/**
@@ -218,11 +329,32 @@ class Art_LMS_Protected_Media {
 		$attachment_ids = get_post_meta( $post_id, self::MATERIAL_ATTACHMENT_META, true );
 
 		if ( ! is_array( $attachment_ids ) ) {
-			return;
+			$attachment_ids = array();
 		}
 
+		$linked_ids = get_posts(
+			array(
+				'post_type'              => 'attachment',
+				'post_status'            => 'inherit',
+				'posts_per_page'         => -1,
+				'fields'                 => 'ids',
+				'meta_key'               => self::ATTACHMENT_MATERIALS_META, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Cleanup of leftover protected copies.
+				'no_found_rows'          => true,
+				'update_post_meta_cache' => false,
+				'update_post_term_cache' => false,
+			)
+		);
+
+		foreach ( (array) $linked_ids as $linked_id ) {
+			if ( in_array( (int) $post_id, self::get_linked_material_ids( (int) $linked_id ), true ) ) {
+				$attachment_ids[] = (int) $linked_id;
+			}
+		}
+
+		$attachment_ids = array_values( array_unique( array_filter( array_map( 'absint', $attachment_ids ) ) ) );
+
 		foreach ( $attachment_ids as $attachment_id ) {
-			self::unlink_attachment_from_material( absint( $attachment_id ), $post_id );
+			self::unlink_attachment_from_material( $attachment_id, $post_id );
 		}
 
 		delete_post_meta( $post_id, self::MATERIAL_ATTACHMENT_META );
@@ -388,7 +520,7 @@ class Art_LMS_Protected_Media {
 		nocache_headers();
 		wp_die(
 			esc_html__( 'Доступ к файлу ограничен.', 'art-lms' ),
-			esc_html__( 'Доступ запрещён', 'art-lms' ),
+			esc_html__( 'Доступ запрещен', 'art-lms' ),
 			array( 'response' => 403 )
 		);
 	}
@@ -400,13 +532,19 @@ class Art_LMS_Protected_Media {
 	 * @return string
 	 */
 	public static function filter_material_content_urls( $content ) {
-		if ( ! is_singular( Art_LMS_Materials::POST_TYPE ) || ! is_string( $content ) || '' === $content ) {
+		if ( ! is_string( $content ) || '' === $content ) {
 			return $content;
 		}
 
-		$material_id = get_queried_object_id();
+		$material_id = 0;
 
-		if ( ! Art_LMS_Materials::user_can_view_material( $material_id ) ) {
+		if ( is_singular( Art_LMS_Materials::POST_TYPE ) ) {
+			$material_id = get_queried_object_id();
+		} elseif ( class_exists( 'Art_LMS_Course_Frontend' ) && Art_LMS_Course_Frontend::is_course_item_request() ) {
+			$material_id = Art_LMS_Course_Frontend::get_current_material_id();
+		}
+
+		if ( ! $material_id || ! Art_LMS_Materials::user_can_view_material( $material_id ) ) {
 			return $content;
 		}
 
@@ -605,6 +743,7 @@ class Art_LMS_Protected_Media {
 
 		$material_ids[] = $material_id;
 		update_post_meta( $attachment_id, self::ATTACHMENT_MATERIALS_META, $material_ids );
+		self::hide_attachment_files( $attachment_id );
 	}
 
 	/**
@@ -630,6 +769,7 @@ class Art_LMS_Protected_Media {
 
 		if ( empty( $material_ids ) ) {
 			delete_post_meta( $attachment_id, self::ATTACHMENT_MATERIALS_META );
+			self::restore_attachment_files( $attachment_id );
 			return;
 		}
 
@@ -778,5 +918,625 @@ class Art_LMS_Protected_Media {
 
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- Binary file streaming with byte ranges.
 		fclose( $handle );
+	}
+
+	/**
+	 * Move already linked files out of public uploads.
+	 */
+	public static function maybe_migrate_protected_files() {
+		if ( wp_installing() ) {
+			return;
+		}
+
+		if ( self::PRIVATE_STORAGE_VERSION === (string) get_option( self::PRIVATE_STORAGE_OPTION ) ) {
+			return;
+		}
+
+		$attachment_ids = get_posts(
+			array(
+				'post_type'              => 'attachment',
+				'post_status'            => 'inherit',
+				'posts_per_page'         => -1,
+				'fields'                 => 'ids',
+				'meta_key'               => self::ATTACHMENT_MATERIALS_META, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- One-time migrate of protected files.
+				'no_found_rows'          => true,
+				'update_post_meta_cache' => false,
+				'update_post_term_cache' => false,
+			)
+		);
+
+		foreach ( (array) $attachment_ids as $attachment_id ) {
+			if ( self::is_protected_attachment( (int) $attachment_id ) ) {
+				self::hide_attachment_files( (int) $attachment_id );
+			}
+		}
+
+		self::protect_duplicate_attachments( $attachment_ids );
+		update_option( self::PRIVATE_STORAGE_OPTION, self::PRIVATE_STORAGE_VERSION, false );
+	}
+
+	/**
+	 * Restore every hidden attachment back to uploads.
+	 */
+	public static function restore_all_protected_files() {
+		$attachment_ids = get_posts(
+			array(
+				'post_type'              => 'attachment',
+				'post_status'            => 'inherit',
+				'posts_per_page'         => -1,
+				'fields'                 => 'ids',
+				'meta_key'               => self::ATTACHMENT_MATERIALS_META, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Restore runs on deactivation/uninstall.
+				'no_found_rows'          => true,
+				'update_post_meta_cache' => false,
+				'update_post_term_cache' => false,
+			)
+		);
+
+		foreach ( (array) $attachment_ids as $attachment_id ) {
+			self::restore_attachment_files( (int) $attachment_id );
+		}
+
+		delete_option( self::PRIVATE_STORAGE_OPTION );
+	}
+
+	/**
+	 * Point WordPress at the private file of a protected attachment.
+	 *
+	 * @param string $file          Current file path.
+	 * @param int    $attachment_id Attachment ID.
+	 * @return string
+	 */
+	public static function filter_attached_file( $file, $attachment_id ) {
+		$attachment_id = absint( $attachment_id );
+
+		if ( ! $attachment_id || ! self::is_protected_attachment( $attachment_id ) ) {
+			return $file;
+		}
+
+		$private = self::get_private_original_path( $attachment_id );
+
+		return ( $private && is_readable( $private ) ) ? $private : $file;
+	}
+
+	/**
+	 * Use the protected download URL for linked attachments.
+	 *
+	 * @param string $url           Attachment URL.
+	 * @param int    $attachment_id Attachment ID.
+	 * @return string
+	 */
+	public static function filter_attachment_url( $url, $attachment_id ) {
+		$attachment_id = absint( $attachment_id );
+
+		if ( ! $attachment_id || ! self::is_protected_attachment( $attachment_id ) ) {
+			return $url;
+		}
+
+		$download = self::get_download_url( $attachment_id );
+
+		return $download ? $download : $url;
+	}
+
+	/**
+	 * Do not expose public upload URLs in srcset for protected images.
+	 *
+	 * @param array|false  $sources       Srcset sources.
+	 * @param array|string $size_array    Size array.
+	 * @return array|false
+	 */
+	public static function filter_image_srcset( $sources, $size_array ) {
+		unset( $size_array );
+
+		if ( empty( $sources ) || ! is_array( $sources ) ) {
+			return $sources;
+		}
+
+		foreach ( $sources as $source ) {
+			$url = isset( $source['url'] ) ? (string) $source['url'] : '';
+
+			if ( '' === $url ) {
+				continue;
+			}
+
+			$attachment_id = self::resolve_attachment_id_from_url( $url );
+
+			if ( $attachment_id && self::is_protected_attachment( $attachment_id ) ) {
+				return false;
+			}
+		}
+
+		return $sources;
+	}
+
+	/**
+	 * Hide newly generated sizes when the attachment is already protected.
+	 *
+	 * @param array $metadata      Attachment metadata.
+	 * @param int   $attachment_id Attachment ID.
+	 * @return array
+	 */
+	public static function filter_generated_attachment_metadata( $metadata, $attachment_id ) {
+		if ( self::is_protected_attachment( (int) $attachment_id ) ) {
+			self::hide_attachment_files( (int) $attachment_id );
+		}
+
+		return $metadata;
+	}
+
+	/**
+	 * Remove private copies when an attachment is deleted.
+	 *
+	 * @param int $attachment_id Attachment ID.
+	 */
+	public static function cleanup_deleted_attachment( $attachment_id ) {
+		$dir = self::get_private_attachment_dir( (int) $attachment_id );
+
+		if ( ! $dir || ! is_dir( $dir ) ) {
+			return;
+		}
+
+		$files = glob( trailingslashit( $dir ) . '*' );
+
+		if ( is_array( $files ) ) {
+			foreach ( $files as $file ) {
+				if ( is_file( $file ) ) {
+					wp_delete_file( $file );
+				}
+			}
+		}
+
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir -- Empty private attachment folder.
+		rmdir( $dir );
+	}
+
+	/**
+	 * Move protected attachment files out of the public uploads folder.
+	 *
+	 * @param int $attachment_id Attachment ID.
+	 */
+	private static function hide_attachment_files( $attachment_id ) {
+		$attachment_id = absint( $attachment_id );
+		$private_dir   = self::ensure_private_attachment_dir( $attachment_id );
+
+		if ( ! $attachment_id || ! $private_dir ) {
+			return;
+		}
+
+		foreach ( self::get_attachment_disk_files( $attachment_id ) as $public_path ) {
+			if ( ! is_string( $public_path ) || '' === $public_path || ! is_file( $public_path ) ) {
+				continue;
+			}
+
+			$target = path_join( $private_dir, wp_basename( $public_path ) );
+
+			if ( wp_normalize_path( $public_path ) === wp_normalize_path( $target ) ) {
+				continue;
+			}
+
+			if ( is_file( $target ) ) {
+				wp_delete_file( $public_path );
+				continue;
+			}
+
+			self::move_file( $public_path, $target );
+		}
+	}
+
+	/**
+	 * Move protected files back to the public uploads folder.
+	 *
+	 * @param int $attachment_id Attachment ID.
+	 */
+	private static function restore_attachment_files( $attachment_id ) {
+		$attachment_id = absint( $attachment_id );
+		$private_dir   = self::get_private_attachment_dir( $attachment_id );
+
+		if ( ! $attachment_id || ! $private_dir || ! is_dir( $private_dir ) ) {
+			return;
+		}
+
+		foreach ( self::get_attachment_disk_files( $attachment_id, true ) as $public_path ) {
+			if ( ! is_string( $public_path ) || '' === $public_path ) {
+				continue;
+			}
+
+			$source = path_join( $private_dir, wp_basename( $public_path ) );
+
+			if ( ! is_file( $source ) ) {
+				continue;
+			}
+
+			$public_dir = dirname( $public_path );
+
+			if ( ! is_dir( $public_dir ) ) {
+				wp_mkdir_p( $public_dir );
+			}
+
+			if ( is_file( $public_path ) ) {
+				wp_delete_file( $source );
+				continue;
+			}
+
+			self::move_file( $source, $public_path );
+		}
+
+		self::cleanup_deleted_attachment( $attachment_id );
+	}
+
+	/**
+	 * Keep the material attachment list in sync with a newly protected copy.
+	 *
+	 * @param int $material_id   Material ID.
+	 * @param int $attachment_id Attachment ID.
+	 */
+	private static function remember_material_attachment( $material_id, $attachment_id ) {
+		$material_id   = absint( $material_id );
+		$attachment_id = absint( $attachment_id );
+
+		if ( ! $material_id || ! $attachment_id ) {
+			return;
+		}
+
+		$attachment_ids = get_post_meta( $material_id, self::MATERIAL_ATTACHMENT_META, true );
+
+		if ( ! is_array( $attachment_ids ) ) {
+			$attachment_ids = array();
+		}
+
+		$attachment_ids[] = $attachment_id;
+		$attachment_ids   = array_values( array_unique( array_filter( array_map( 'absint', $attachment_ids ) ) ) );
+
+		update_post_meta( $material_id, self::MATERIAL_ATTACHMENT_META, $attachment_ids );
+	}
+
+	/**
+	 * Include identical leftover copies of protected attachments.
+	 *
+	 * @param array<int, int> $attachment_ids Attachment IDs found in material content.
+	 * @return array<int, int>
+	 */
+	private static function expand_with_duplicate_attachments( array $attachment_ids ) {
+		$expanded = $attachment_ids;
+
+		foreach ( $attachment_ids as $attachment_id ) {
+			$expanded = array_merge( $expanded, self::find_duplicate_attachment_ids( (int) $attachment_id ) );
+		}
+
+		return array_values( array_unique( array_filter( array_map( 'absint', $expanded ) ) ) );
+	}
+
+	/**
+	 * Hide leftover public copies of already protected files.
+	 *
+	 * @param array<int, int|string> $protected_ids Protected attachment IDs.
+	 */
+	private static function protect_duplicate_attachments( $protected_ids ) {
+		foreach ( (array) $protected_ids as $attachment_id ) {
+			$attachment_id = (int) $attachment_id;
+
+			if ( ! self::is_protected_attachment( $attachment_id ) ) {
+				continue;
+			}
+
+			$material_ids = self::get_linked_material_ids( $attachment_id );
+
+			foreach ( self::find_duplicate_attachment_ids( $attachment_id ) as $duplicate_id ) {
+				foreach ( $material_ids as $material_id ) {
+					self::link_attachment_to_material( (int) $duplicate_id, (int) $material_id );
+					self::remember_material_attachment( (int) $material_id, (int) $duplicate_id );
+				}
+			}
+		}
+	}
+
+	/**
+	 * Find other attachments with the same file contents.
+	 *
+	 * @param int $attachment_id Attachment ID.
+	 * @return array<int, int>
+	 */
+	private static function find_duplicate_attachment_ids( $attachment_id ) {
+		$fingerprint = self::get_attachment_fingerprint( $attachment_id );
+
+		if ( '' === $fingerprint ) {
+			return array();
+		}
+
+		$duplicates = array();
+		$candidates = get_posts(
+			array(
+				'post_type'              => 'attachment',
+				'post_status'            => 'inherit',
+				'posts_per_page'         => -1,
+				'fields'                 => 'ids',
+				'no_found_rows'          => true,
+				'update_post_meta_cache' => false,
+				'update_post_term_cache' => false,
+			)
+		);
+
+		foreach ( (array) $candidates as $candidate_id ) {
+			$candidate_id = (int) $candidate_id;
+
+			if ( $candidate_id === (int) $attachment_id ) {
+				continue;
+			}
+
+			if ( $fingerprint === self::get_attachment_fingerprint( $candidate_id ) ) {
+				$duplicates[] = $candidate_id;
+			}
+		}
+
+		return $duplicates;
+	}
+
+	/**
+	 * Fingerprint an attachment by file size and contents.
+	 *
+	 * @param int $attachment_id Attachment ID.
+	 * @return string
+	 */
+	private static function get_attachment_fingerprint( $attachment_id ) {
+		$attachment_id = absint( $attachment_id );
+
+		if ( isset( self::$attachment_fingerprints[ $attachment_id ] ) ) {
+			return self::$attachment_fingerprints[ $attachment_id ];
+		}
+
+		$path = self::get_readable_original_path( $attachment_id );
+
+		if ( '' === $path ) {
+			self::$attachment_fingerprints[ $attachment_id ] = '';
+			return '';
+		}
+
+		$size = (int) filesize( $path );
+		$hash = hash_file( 'sha256', $path );
+
+		self::$attachment_fingerprints[ $attachment_id ] = ( $size && is_string( $hash ) && '' !== $hash )
+			? $size . ':' . $hash
+			: '';
+
+		return self::$attachment_fingerprints[ $attachment_id ];
+	}
+
+	/**
+	 * Readable original file, including a copy already moved to private storage.
+	 *
+	 * @param int $attachment_id Attachment ID.
+	 * @return string
+	 */
+	private static function get_readable_original_path( $attachment_id ) {
+		$private = self::get_private_original_path( $attachment_id );
+
+		if ( $private && is_readable( $private ) ) {
+			return $private;
+		}
+
+		$relative = (string) get_post_meta( $attachment_id, '_wp_attached_file', true );
+		$uploads  = wp_get_upload_dir();
+		$basedir  = isset( $uploads['basedir'] ) ? (string) $uploads['basedir'] : '';
+
+		if ( '' === $relative || '' === $basedir ) {
+			return '';
+		}
+
+		$public = path_join( $basedir, $relative );
+
+		return is_readable( $public ) ? $public : '';
+	}
+
+	/**
+	 * Collect public upload paths that belong to an attachment.
+	 *
+	 * @param int  $attachment_id Attachment ID.
+	 * @param bool $for_restore   Whether paths are needed even if files were moved.
+	 * @return array<int, string>
+	 */
+	private static function get_attachment_disk_files( $attachment_id, $for_restore = false ) {
+		unset( $for_restore );
+
+		$relative = (string) get_post_meta( $attachment_id, '_wp_attached_file', true );
+
+		if ( '' === $relative ) {
+			return array();
+		}
+
+		$uploads = wp_get_upload_dir();
+		$basedir = isset( $uploads['basedir'] ) ? (string) $uploads['basedir'] : '';
+
+		if ( '' === $basedir ) {
+			return array();
+		}
+
+		$original = path_join( $basedir, $relative );
+		$files    = array( $original );
+		$dir      = dirname( $original );
+		$meta     = wp_get_attachment_metadata( $attachment_id );
+
+		if ( is_array( $meta ) ) {
+			if ( ! empty( $meta['sizes'] ) && is_array( $meta['sizes'] ) ) {
+				foreach ( $meta['sizes'] as $size ) {
+					if ( ! empty( $size['file'] ) ) {
+						$files[] = path_join( $dir, (string) $size['file'] );
+					}
+				}
+			}
+
+			if ( ! empty( $meta['original_image'] ) ) {
+				$files[] = path_join( $dir, (string) $meta['original_image'] );
+			}
+		}
+
+		$backup_sizes = get_post_meta( $attachment_id, '_wp_attachment_backup_sizes', true );
+
+		if ( is_array( $backup_sizes ) ) {
+			foreach ( $backup_sizes as $backup ) {
+				if ( ! empty( $backup['file'] ) ) {
+					$files[] = path_join( $dir, (string) $backup['file'] );
+				}
+			}
+		}
+
+		return array_values( array_unique( $files ) );
+	}
+
+	/**
+	 * Private original file path.
+	 *
+	 * @param int $attachment_id Attachment ID.
+	 * @return string
+	 */
+	private static function get_private_original_path( $attachment_id ) {
+		$relative = (string) get_post_meta( $attachment_id, '_wp_attached_file', true );
+		$dir      = self::get_private_attachment_dir( $attachment_id );
+
+		if ( '' === $relative || ! $dir ) {
+			return '';
+		}
+
+		return path_join( $dir, wp_basename( $relative ) );
+	}
+
+	/**
+	 * Private folder for one attachment.
+	 *
+	 * @param int $attachment_id Attachment ID.
+	 * @return string
+	 */
+	private static function get_private_attachment_dir( $attachment_id ) {
+		$root = self::get_private_root();
+
+		if ( ! $root || ! $attachment_id ) {
+			return '';
+		}
+
+		return path_join( $root, (string) absint( $attachment_id ) );
+	}
+
+	/**
+	 * Create the private folder for one attachment.
+	 *
+	 * @param int $attachment_id Attachment ID.
+	 * @return string
+	 */
+	private static function ensure_private_attachment_dir( $attachment_id ) {
+		$root = self::ensure_private_root();
+		$dir  = $root ? self::get_private_attachment_dir( $attachment_id ) : '';
+
+		if ( ! $dir ) {
+			return '';
+		}
+
+		if ( ! is_dir( $dir ) && ! wp_mkdir_p( $dir ) ) {
+			return '';
+		}
+
+		return $dir;
+	}
+
+	/**
+	 * Private media root outside the public web directory when possible.
+	 *
+	 * @return string
+	 */
+	private static function get_private_root() {
+		$outside = path_join( dirname( untrailingslashit( ABSPATH ) ), self::PRIVATE_DIR_NAME );
+
+		if ( self::directory_is_usable( $outside ) ) {
+			return $outside;
+		}
+
+		$inside = path_join( WP_CONTENT_DIR, self::PRIVATE_DIR_NAME );
+
+		return self::directory_is_usable( $inside ) ? $inside : '';
+	}
+
+	/**
+	 * Create the private media root.
+	 *
+	 * @return string
+	 */
+	private static function ensure_private_root() {
+		$candidates = array(
+			path_join( dirname( untrailingslashit( ABSPATH ) ), self::PRIVATE_DIR_NAME ),
+			path_join( WP_CONTENT_DIR, self::PRIVATE_DIR_NAME ),
+		);
+
+		foreach ( $candidates as $root ) {
+			if ( ! is_dir( $root ) && ! wp_mkdir_p( $root ) ) {
+				continue;
+			}
+
+			if ( ! self::directory_is_usable( $root ) ) {
+				continue;
+			}
+
+			self::protect_private_root( $root );
+
+			return $root;
+		}
+
+		return '';
+	}
+
+	/**
+	 * Whether a directory exists and can store files.
+	 *
+	 * @param string $dir Directory path.
+	 * @return bool
+	 */
+	private static function directory_is_usable( $dir ) {
+		return is_string( $dir ) && '' !== $dir && is_dir( $dir ) && wp_is_writable( $dir );
+	}
+
+	/**
+	 * Deny direct HTTP access if the private folder is still under the web root.
+	 *
+	 * @param string $root Private media root.
+	 */
+	private static function protect_private_root( $root ) {
+		$index = path_join( $root, 'index.php' );
+
+		if ( ! file_exists( $index ) ) {
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- Silence is golden index.
+			file_put_contents( $index, "<?php\n// Silence is golden.\n" );
+		}
+
+		$htaccess = path_join( $root, '.htaccess' );
+
+		if ( ! file_exists( $htaccess ) ) {
+			$rules = "Deny from all\n<IfModule mod_authz_core.c>\nRequire all denied\n</IfModule>\n";
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- Deny direct access when the folder is public.
+			file_put_contents( $htaccess, $rules );
+		}
+	}
+
+	/**
+	 * Move a file, with a copy fallback.
+	 *
+	 * @param string $from Source path.
+	 * @param string $to   Target path.
+	 * @return bool
+	 */
+	private static function move_file( $from, $to ) {
+		$target_dir = dirname( $to );
+
+		if ( ! is_dir( $target_dir ) && ! wp_mkdir_p( $target_dir ) ) {
+			return false;
+		}
+
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename -- Local upload move into private storage.
+		if ( @rename( $from, $to ) ) {
+			return true;
+		}
+
+		if ( ! @copy( $from, $to ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.file_system_operations_copy -- Fallback when rename cannot cross volumes.
+			return false;
+		}
+
+		wp_delete_file( $from );
+
+		return true;
 	}
 }

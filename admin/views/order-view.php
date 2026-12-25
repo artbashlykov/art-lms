@@ -120,15 +120,15 @@ $can_send_email    = Art_LMS_Orders::STATUS_PAID !== $order->status;
 					</td>
 				</tr>
 				<tr>
-					<th scope="row"><?php esc_html_e( 'Платёжная кнопка', 'art-lms' ); ?></th>
+					<th scope="row"><?php esc_html_e( 'Платежная кнопка', 'art-lms' ); ?></th>
 					<td><?php echo esc_html( $button_title ? $button_title : '—' ); ?></td>
 				</tr>
 				<tr>
-					<th scope="row"><?php esc_html_e( 'Платёжный шлюз', 'art-lms' ); ?></th>
+					<th scope="row"><?php esc_html_e( 'Платежный шлюз', 'art-lms' ); ?></th>
 					<td><?php echo esc_html( Art_LMS_Orders::get_payment_gateway_label( $order ) ); ?></td>
 				</tr>
 				<tr>
-					<th scope="row"><?php esc_html_e( 'ID для платёжной системы', 'art-lms' ); ?></th>
+					<th scope="row"><?php esc_html_e( 'ID для платежной системы', 'art-lms' ); ?></th>
 					<td><code><?php echo esc_html( $order->payment_label ); ?></code></td>
 				</tr>
 				<?php if ( ! empty( $order->paid_at ) && '0000-00-00 00:00:00' !== $order->paid_at ) : ?>

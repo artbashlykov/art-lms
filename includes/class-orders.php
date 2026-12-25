@@ -1065,14 +1065,14 @@ class Art_LMS_Orders {
 			$where[] = self::sql_exclude_trashed();
 		}
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table/fragments are internal; values prepared.
-		$sql = $wpdb->prepare(
-			"SELECT id FROM `{$table}` WHERE " . implode( ' AND ', $where ) . ' LIMIT 1',
-			$params
+		// phpcs:disable WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Table/fragments are internal; values prepared.
+		$found = $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT id FROM `{$table}` WHERE " . implode( ' AND ', $where ) . ' LIMIT 1',
+				$params
+			)
 		);
-
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$found = $wpdb->get_var( $sql );
+		// phpcs:enable WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, PluginCheck.Security.DirectDB.UnescapedDBParameter
 
 		return ! empty( $found );
 	}
@@ -1123,14 +1123,14 @@ class Art_LMS_Orders {
 			$where[] = self::sql_exclude_trashed();
 		}
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table/fragments are internal; values prepared.
-		$sql = $wpdb->prepare(
-			"SELECT id FROM `{$table}` WHERE " . implode( ' AND ', $where ) . ' ORDER BY id ASC',
-			$params
+		// phpcs:disable WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Table/fragments are internal; values prepared.
+		$ids = $wpdb->get_col(
+			$wpdb->prepare(
+				"SELECT id FROM `{$table}` WHERE " . implode( ' AND ', $where ) . ' ORDER BY id ASC',
+				$params
+			)
 		);
-
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$ids = $wpdb->get_col( $sql );
+		// phpcs:enable WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, PluginCheck.Security.DirectDB.UnescapedDBParameter
 
 		if ( empty( $ids ) ) {
 			return array();
@@ -1573,9 +1573,9 @@ class Art_LMS_Orders {
 			self::STATUS_PENDING   => __( 'Ожидает оплаты', 'art-lms' ),
 			self::STATUS_PAID      => __( 'Оплачен', 'art-lms' ),
 			self::STATUS_FAILED    => __( 'Ошибка', 'art-lms' ),
-			self::STATUS_CANCELLED => __( 'Отменён', 'art-lms' ),
+			self::STATUS_CANCELLED => __( 'Отменен', 'art-lms' ),
 			self::STATUS_REFUNDED  => __( 'Возврат', 'art-lms' ),
-			self::STATUS_EXPIRED   => __( 'Истёк', 'art-lms' ),
+			self::STATUS_EXPIRED   => __( 'Истек', 'art-lms' ),
 		);
 	}
 
@@ -2067,7 +2067,7 @@ class Art_LMS_Orders {
 		}
 
 		if ( ! absint( $order->product_id ) ) {
-			return new WP_Error( 'missing_product', __( 'У заказа не указана платёжная кнопка. Выберите продукт перед подтверждением оплаты.', 'art-lms' ) );
+			return new WP_Error( 'missing_product', __( 'У заказа не указана платежная кнопка. Выберите продукт перед подтверждением оплаты.', 'art-lms' ) );
 		}
 
 		$button_check = Art_LMS_Payment_Buttons::validate_order_form_button( (int) $order->product_id );
@@ -2149,9 +2149,13 @@ class Art_LMS_Orders {
 
 		$table = self::table_name();
 
-		return (int) $wpdb->get_var(
+		// phpcs:disable WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Table name and trash SQL are plugin-controlled; the query has no user values.
+		$count = (int) $wpdb->get_var(
 			"SELECT COUNT(*) FROM `{$table}` WHERE " . self::sql_only_trashed()
 		);
+		// phpcs:enable WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
+
+		return $count;
 	}
 
 	/**

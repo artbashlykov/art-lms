@@ -1,0 +1,82 @@
+.art-lms-material-tabs {
+	box-sizing: border-box;
+	margin: 0;
+	padding: 0 20px;
+	background: #fff;
+	border-bottom: 1px solid #dcdcde;
+}
+
+.art-lms-material-tabs__nav {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 18px;
+}
+
+.art-lms-material-tabs__tab {
+	margin: 0;
+	padding: 12px 0 10px;
+	border: 0;
+	border-bottom: 2px solid transparent;
+	background: transparent;
+	box-shadow: none;
+	color: #50575e;
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 1.4;
+	cursor: pointer;
+}
+
+.art-lms-material-tabs__tab:hover,
+.art-lms-material-tabs__tab:focus {
+	color: #1d2327;
+}
+
+.art-lms-material-tabs__tab:focus-visible {
+	outline: 2px solid #e5681d;
+	outline-offset: 2px;
+}
+
+.art-lms-material-tabs__tab.is-selected {
+	border-bottom-color: #e5681d;
+	color: #1d2327;
+}
+
+body.art-lms-material-tab-builder .edit-post-visual-editor,
+body.art-lms-material-tab-builder .editor-visual-editor,
+body.art-lms-material-tab-builder .block-editor-writing-flow,
+body.art-lms-material-tab-builder #postdivrich,
+body.art-lms-material-tab-builder #post-status-info,
+body.art-lms-material-tab-builder .interface-interface-skeleton__sidebar {
+	display: none !important;
+}
+
+body.art-lms-material-tab-builder .interface-pinned-items button[aria-controls="edit-post:document"],
+body.art-lms-material-tab-builder .interface-pinned-items button[aria-controls="edit-post:block"],
+body.art-lms-material-tab-builder .editor-document-tools__document-overview-toggle,
+body.art-lms-material-tab-builder .editor-document-tools__inserter-toggle,
+body.art-lms-material-tab-builder .editor-history__undo,
+body.art-lms-material-tab-builder .editor-history__redo,
+body.art-lms-material-tab-builder .editor-list-view-sidebar,
+body.art-lms-material-tab-builder .editor-inserter-sidebar,
+body.art-lms-material-tab-builder .editor-collapsible-block-toolbar,
+body.art-lms-material-tab-builder .editor-collapsible-block-toolbar__toggle,
+body.art-lms-material-tab-builder .block-editor-block-contextual-toolbar,
+body.art-lms-material-tab-builder .block-editor-block-toolbar {
+	display: none !important;
+}
+
+body.art-lms-material-tab-builder .interface-interface-skeleton__secondary-sidebar:has(.editor-list-view-sidebar),
+body.art-lms-material-tab-builder .interface-interface-skeleton__secondary-sidebar:has(.editor-inserter-sidebar) {
+	display: none !important;
+}
+
+@media (max-width: 782px) {
+	.art-lms-material-tabs {
+		padding-left: 12px;
+		padding-right: 12px;
+	}
+
+	.art-lms-material-tabs__tab {
+		min-height: 44px;
+	}
+}

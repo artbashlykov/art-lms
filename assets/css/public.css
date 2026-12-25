@@ -429,6 +429,8 @@
 .art-lms-course__toc-label {
 	flex: 1 1 auto;
 	min-width: 0;
+	overflow-wrap: break-word;
+	text-wrap: pretty;
 }
 
 .art-lms-course__lesson-header {
@@ -531,15 +533,15 @@
 }
 
 .art-lms-course__nav--top {
-	margin: 0 0 20px;
-	padding: 0 0 0.85rem;
-	border-bottom: 1px solid #e5e7eb;
+	margin: 0 0 32px;
+	padding: 0 0 1.35rem;
+	border-bottom: 2px solid #e5e7eb;
 }
 
 .art-lms-course__nav--bottom {
-	margin: 1.25rem 0 0;
-	padding: 0.85rem 0 0;
-	border-top: 1px solid #e5e7eb;
+	margin: 2rem 0 0;
+	padding: 1.35rem 0 0;
+	border-top: 2px solid #e5e7eb;
 }
 
 .art-lms-course__nav-btn {

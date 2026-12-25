@@ -441,7 +441,7 @@ class Art_LMS_Access {
 			GROUP BY order_id",
 			...$order_ids
 		);
-		// phpcs:enable WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		// phpcs:enable WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
 
 		$rows = $wpdb->get_results( $sql ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Prepared above.
 		$map  = array();

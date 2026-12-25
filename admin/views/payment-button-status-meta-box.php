@@ -29,7 +29,7 @@ $is_archived = Art_LMS_Payment_Buttons::is_archived( (int) $post->ID );
 			</a>
 		</p>
 		<p class="description">
-			<?php esc_html_e( 'После возврата кнопка останется выключенной — включите её вручную, когда снова понадобятся продажи.', 'art-lms' ); ?>
+			<?php esc_html_e( 'После возврата кнопка останется выключенной — включите ее вручную, когда снова понадобятся продажи.', 'art-lms' ); ?>
 		</p>
 	<?php else : ?>
 		<fieldset class="art-lms-payment-button-status__options">

@@ -23,7 +23,7 @@ $is_custom_size = 'custom' === ( $button_settings['size'] ?? 'medium' );
 	<summary class="art-lms-collapsible-panel__summary"><?php esc_html_e( 'Настройка кнопки', 'art-lms' ); ?></summary>
 	<div class="art-lms-collapsible-panel__content">
 	<p class="description">
-		<?php esc_html_e( 'Оформление кнопки отправки формы применяется только при включённой собственной странице входа.', 'art-lms' ); ?>
+		<?php esc_html_e( 'Оформление кнопки отправки формы применяется только при включенной собственной странице входа.', 'art-lms' ); ?>
 	</p>
 	<table class="form-table" role="presentation">
 		<tr>

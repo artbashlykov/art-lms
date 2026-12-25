@@ -476,7 +476,7 @@ class Art_LMS_Materials {
 
 		wp_die(
 			esc_html__( 'Доступ к материалам ограничен.', 'art-lms' ),
-			esc_html__( 'Доступ запрещён', 'art-lms' ),
+			esc_html__( 'Доступ запрещен', 'art-lms' ),
 			array( 'response' => 403 )
 		);
 	}
@@ -574,6 +574,14 @@ class Art_LMS_Materials {
 
 		$material_id = url_to_postid( $return_url );
 
+		if ( ( ! $material_id || self::POST_TYPE !== get_post_type( $material_id ) ) && class_exists( 'Art_LMS_Course_Frontend' ) ) {
+			$course = Art_LMS_Course_Frontend::get_request_from_url( $return_url );
+
+			if ( is_array( $course ) ) {
+				$material_id = absint( $course['material_id'] ?? 0 );
+			}
+		}
+
 		if ( ! $material_id || self::POST_TYPE !== get_post_type( $material_id ) ) {
 			return;
 		}
@@ -608,7 +616,7 @@ class Art_LMS_Materials {
 		if ( is_singular( self::POST_TYPE ) ) {
 			$classes[] = 'art-lms-material-single';
 
-			if ( Art_LMS_Material_Lessons::has_lessons( get_queried_object_id() ) ) {
+			if ( Art_LMS_Material_Lessons::has_lessons( get_queried_object_id() ) || Art_LMS_Course_Frontend::should_show_course( get_queried_object_id() ) ) {
 				$classes[] = 'art-lms-material-course';
 			}
 		}
@@ -650,7 +658,7 @@ class Art_LMS_Materials {
 				'i18n' => array(
 					'prev' => __( 'Назад', 'art-lms' ),
 					'toc'  => __( 'Навигация', 'art-lms' ),
-					'next' => __( 'Вперёд', 'art-lms' ),
+					'next' => __( 'Вперед', 'art-lms' ),
 				),
 			)
 		);
@@ -672,6 +680,10 @@ class Art_LMS_Materials {
 		$post = get_post();
 
 		if ( ! $post instanceof WP_Post ) {
+			return $content;
+		}
+
+		if ( Art_LMS_Course_Frontend::should_show_course( (int) $post->ID ) ) {
 			return $content;
 		}
 
@@ -810,7 +822,11 @@ class Art_LMS_Materials {
 		}
 
 		// Mini-courses inject their own header in maybe_render_material_course().
-		if ( Art_LMS_Material_Lessons::has_lessons( get_the_ID() ) ) {
+		if ( Art_LMS_Material_Lessons::has_lessons( get_the_ID() ) && ! Art_LMS_Course_Frontend::should_show_course( get_the_ID() ) ) {
+			return $content;
+		}
+
+		if ( Art_LMS_Course_Frontend::should_show_course( get_the_ID() ) ) {
 			return $content;
 		}
 

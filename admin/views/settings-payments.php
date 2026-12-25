@@ -46,7 +46,7 @@ if ( ! in_array( $default_gateway, $enabled_ids, true ) ) {
 
 	<div class="art-lms-panel">
 
-		<h2><?php esc_html_e( 'Способы приёма платежей', 'art-lms' ); ?></h2>
+		<h2><?php esc_html_e( 'Способы приема платежей', 'art-lms' ); ?></h2>
 
 		<p class="description">
 

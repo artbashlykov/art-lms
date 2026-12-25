@@ -165,18 +165,18 @@ class Art_LMS_Admin_Payment_Button_Editor {
 		}
 
 		if ( ! empty( $_GET['archived'] ) ) {
-			echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Платежная кнопка перенесена в архив и выключена для новых оплат. Доступ у уже купивших в кабинете сохранён.', 'art-lms' ) . '</p></div>';
+			echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Платежная кнопка перенесена в архив и выключена для новых оплат. Доступ у уже купивших в кабинете сохранен.', 'art-lms' ) . '</p></div>';
 		}
 
 		if ( ! empty( $_GET['unarchived'] ) ) {
-			echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Платежная кнопка возвращена из архива и остаётся выключенной — включите её вручную, когда снова понадобятся продажи.', 'art-lms' ) . '</p></div>';
+			echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Платежная кнопка возвращена из архива и остается выключенной — включите ее вручную, когда снова понадобятся продажи.', 'art-lms' ) . '</p></div>';
 		}
 
 		$materials_notice_post_id = get_transient( 'art_lms_payment_button_materials_required_' . get_current_user_id() );
 
 		if ( $materials_notice_post_id ) {
 			delete_transient( 'art_lms_payment_button_materials_required_' . get_current_user_id() );
-			echo '<div class="notice notice-error is-dismissible"><p>' . esc_html__( 'Добавьте хотя бы один материал к платёжной кнопке.', 'art-lms' ) . '</p></div>';
+			echo '<div class="notice notice-error is-dismissible"><p>' . esc_html__( 'Добавьте хотя бы один материал к платежной кнопке.', 'art-lms' ) . '</p></div>';
 		}
 
 		$save_error_message = get_transient( 'art_lms_payment_button_save_error_' . get_current_user_id() );

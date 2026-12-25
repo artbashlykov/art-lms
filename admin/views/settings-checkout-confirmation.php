@@ -31,7 +31,7 @@ $sections = array(
 	),
 	'pending' => array(
 		'title'       => __( 'Ожидание оплаты', 'art-lms' ),
-		'description' => __( 'Сообщение, пока платёжная система подтверждает оплату.', 'art-lms' ),
+		'description' => __( 'Сообщение, пока платежная система подтверждает оплату.', 'art-lms' ),
 		'open'        => false,
 		'title_key'   => 'pending_title',
 		'description_key' => 'pending_description',
@@ -89,7 +89,7 @@ $sections = array(
 			</p>
 		<?php else : ?>
 			<p class="description">
-				<?php esc_html_e( 'Страница успешной оплаты пока не выбрана — укажите её в ART LMS → Настройки → Общие.', 'art-lms' ); ?>
+				<?php esc_html_e( 'Страница успешной оплаты пока не выбрана — укажите ее в ART LMS → Настройки → Общие.', 'art-lms' ); ?>
 			</p>
 		<?php endif; ?>
 	</div>

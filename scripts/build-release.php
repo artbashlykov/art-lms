@@ -65,6 +65,14 @@ function art_lms_build_release( array $art_lms_argv ) {
 		}
 
 		$art_lms_basename = basename( $art_lms_relative_path );
+		if ( isset( $art_lms_basename[0] ) && '.' === $art_lms_basename[0] ) {
+			return true;
+		}
+
+		if ( in_array( $art_lms_basename, array( 'gitignore.template', 'deploy-exclude.txt' ), true ) ) {
+			return true;
+		}
+
 		foreach ( $art_lms_exclude_file_patterns as $art_lms_pattern ) {
 			if ( fnmatch( $art_lms_pattern, $art_lms_basename ) ) {
 				return true;

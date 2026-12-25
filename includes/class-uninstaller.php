@@ -14,18 +14,24 @@ class Art_LMS_Uninstaller {
 
 	const POST_TYPES = array(
 		'art_lms_material',
+		'art_lms_block',
+		'art_lms_lesson',
 		'art_lms_pay_button',
 	);
 
 	const USER_META_KEYS = array(
 		'art_lms_phone',
 		'art_lms_created_via_plugin',
+		'art_lms_course_progress',
 	);
 
 	/**
 	 * Run uninstall cleanup when the admin opted in.
 	 */
 	public static function run() {
+		require_once ART_LMS_PLUGIN_DIR . 'includes/class-protected-media.php';
+		Art_LMS_Protected_Media::restore_all_protected_files();
+
 		if ( ! self::is_delete_data_enabled() ) {
 			return;
 		}

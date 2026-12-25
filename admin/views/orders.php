@@ -47,7 +47,7 @@ $sort_options       = array(
 	'buyer:ASC'         => __( 'Покупатель: А → Я', 'art-lms' ),
 	'buyer:DESC'        => __( 'Покупатель: Я → А', 'art-lms' ),
 	'status:ASC'        => __( 'По статусу', 'art-lms' ),
-	'payment_label:ASC' => __( 'По ID для платёжной системы', 'art-lms' ),
+	'payment_label:ASC' => __( 'По ID для платежной системы', 'art-lms' ),
 );
 $has_orders         = ! empty( $orders );
 $access_expires_map = isset( $access_expires_map ) && is_array( $access_expires_map ) ? $access_expires_map : array();
@@ -92,7 +92,7 @@ $access_expires_map = isset( $access_expires_map ) && is_array( $access_expires_
 		<?php endif; ?>
 
 		<div class="art-lms-orders-filters-row">
-			<label class="screen-reader-text" for="art_lms_orders_buyer"><?php esc_html_e( 'Покупатель или ID для платёжной системы', 'art-lms' ); ?></label>
+			<label class="screen-reader-text" for="art_lms_orders_buyer"><?php esc_html_e( 'Покупатель или ID для платежной системы', 'art-lms' ); ?></label>
 			<input
 				type="search"
 				name="buyer"
@@ -155,8 +155,8 @@ $access_expires_map = isset( $access_expires_map ) && is_array( $access_expires_
 			<label class="screen-reader-text" for="art_lms_orders_access_expiry"><?php esc_html_e( 'Срок доступа', 'art-lms' ); ?></label>
 			<select name="access_expiry" id="art_lms_orders_access_expiry">
 				<option value="" <?php selected( $filters['access_expiry'], '' ); ?>><?php esc_html_e( 'Любой срок доступа', 'art-lms' ); ?></option>
-				<option value="expired" <?php selected( $filters['access_expiry'], 'expired' ); ?>><?php esc_html_e( 'Истёк', 'art-lms' ); ?></option>
-				<option value="active" <?php selected( $filters['access_expiry'], 'active' ); ?>><?php esc_html_e( 'Ещё действует', 'art-lms' ); ?></option>
+				<option value="expired" <?php selected( $filters['access_expiry'], 'expired' ); ?>><?php esc_html_e( 'Истек', 'art-lms' ); ?></option>
+				<option value="active" <?php selected( $filters['access_expiry'], 'active' ); ?>><?php esc_html_e( 'Еще действует', 'art-lms' ); ?></option>
 				<option value="none" <?php selected( $filters['access_expiry'], 'none' ); ?>><?php esc_html_e( 'Бессрочный / без срока', 'art-lms' ); ?></option>
 			</select>
 
@@ -262,11 +262,11 @@ $access_expires_map = isset( $access_expires_map ) && is_array( $access_expires_
 							</a>
 						</th>
 						<th scope="col" class="<?php echo esc_attr( Art_LMS_Admin_Orders::get_list_column_class( 'gateway' ) ); ?>">
-							<?php esc_html_e( 'Платёжный шлюз', 'art-lms' ); ?>
+							<?php esc_html_e( 'Платежный шлюз', 'art-lms' ); ?>
 						</th>
 						<th scope="col" class="<?php echo esc_attr( Art_LMS_Admin_Orders::get_list_sort_classes( 'payment_label', $filters ) ); ?>">
 							<a href="<?php echo esc_url( Art_LMS_Admin_Orders::get_list_sort_link( 'payment_label', $filters ) ); ?>">
-								<span><?php esc_html_e( 'ID для платёжной системы', 'art-lms' ); ?></span>
+								<span><?php esc_html_e( 'ID для платежной системы', 'art-lms' ); ?></span>
 								<span class="art-lms-sort-indicator" aria-hidden="true"></span>
 							</a>
 						</th>
@@ -369,10 +369,10 @@ $access_expires_map = isset( $access_expires_map ) && is_array( $access_expires_
 									<?php echo esc_html( Art_LMS_Orders::get_status_label( $order->status ) ); ?>
 								</span>
 							</td>
-							<td class="<?php echo esc_attr( Art_LMS_Admin_Orders::get_list_column_class( 'gateway' ) ); ?>" data-label="<?php esc_attr_e( 'Платёжный шлюз', 'art-lms' ); ?>">
+							<td class="<?php echo esc_attr( Art_LMS_Admin_Orders::get_list_column_class( 'gateway' ) ); ?>" data-label="<?php esc_attr_e( 'Платежный шлюз', 'art-lms' ); ?>">
 								<?php echo esc_html( Art_LMS_Orders::get_payment_gateway_label( $order ) ); ?>
 							</td>
-							<td class="<?php echo esc_attr( Art_LMS_Admin_Orders::get_list_column_class( 'payment_label' ) ); ?>" data-label="<?php esc_attr_e( 'ID для платёжной системы', 'art-lms' ); ?>">
+							<td class="<?php echo esc_attr( Art_LMS_Admin_Orders::get_list_column_class( 'payment_label' ) ); ?>" data-label="<?php esc_attr_e( 'ID для платежной системы', 'art-lms' ); ?>">
 								<code><?php echo esc_html( $order->payment_label ); ?></code>
 							</td>
 							<td class="<?php echo esc_attr( Art_LMS_Admin_Orders::get_list_column_class( 'actions', array( 'art-lms-actions' ) ) ); ?>" data-label="<?php esc_attr_e( 'Действия', 'art-lms' ); ?>">
@@ -441,8 +441,8 @@ $access_expires_map = isset( $access_expires_map ) && is_array( $access_expires_
 						<th scope="col" class="<?php echo esc_attr( Art_LMS_Admin_Orders::get_list_column_class( 'access_expiry' ) ); ?>"><?php esc_html_e( 'Доступ истекает', 'art-lms' ); ?></th>
 						<th scope="col" class="<?php echo esc_attr( Art_LMS_Admin_Orders::get_list_column_class( 'amount' ) ); ?>"><?php esc_html_e( 'Сумма', 'art-lms' ); ?></th>
 						<th scope="col" class="<?php echo esc_attr( Art_LMS_Admin_Orders::get_list_column_class( 'status' ) ); ?>"><?php esc_html_e( 'Статус', 'art-lms' ); ?></th>
-						<th scope="col" class="<?php echo esc_attr( Art_LMS_Admin_Orders::get_list_column_class( 'gateway' ) ); ?>"><?php esc_html_e( 'Платёжный шлюз', 'art-lms' ); ?></th>
-						<th scope="col" class="<?php echo esc_attr( Art_LMS_Admin_Orders::get_list_column_class( 'payment_label' ) ); ?>"><?php esc_html_e( 'ID для платёжной системы', 'art-lms' ); ?></th>
+						<th scope="col" class="<?php echo esc_attr( Art_LMS_Admin_Orders::get_list_column_class( 'gateway' ) ); ?>"><?php esc_html_e( 'Платежный шлюз', 'art-lms' ); ?></th>
+						<th scope="col" class="<?php echo esc_attr( Art_LMS_Admin_Orders::get_list_column_class( 'payment_label' ) ); ?>"><?php esc_html_e( 'ID для платежной системы', 'art-lms' ); ?></th>
 						<th scope="col" class="<?php echo esc_attr( Art_LMS_Admin_Orders::get_list_column_class( 'actions' ) ); ?>"><?php esc_html_e( 'Действия', 'art-lms' ); ?></th>
 					</tr>
 				</tfoot>
@@ -464,8 +464,8 @@ $access_expires_map = isset( $access_expires_map ) && is_array( $access_expires_
 					<th scope="col" class="<?php echo esc_attr( Art_LMS_Admin_Orders::get_list_column_class( 'access_expiry' ) ); ?>"><?php esc_html_e( 'Доступ истекает', 'art-lms' ); ?></th>
 					<th scope="col" class="<?php echo esc_attr( Art_LMS_Admin_Orders::get_list_column_class( 'amount' ) ); ?>"><?php esc_html_e( 'Сумма', 'art-lms' ); ?></th>
 					<th scope="col" class="<?php echo esc_attr( Art_LMS_Admin_Orders::get_list_column_class( 'status' ) ); ?>"><?php esc_html_e( 'Статус', 'art-lms' ); ?></th>
-					<th scope="col" class="<?php echo esc_attr( Art_LMS_Admin_Orders::get_list_column_class( 'gateway' ) ); ?>"><?php esc_html_e( 'Платёжный шлюз', 'art-lms' ); ?></th>
-					<th scope="col" class="<?php echo esc_attr( Art_LMS_Admin_Orders::get_list_column_class( 'payment_label' ) ); ?>"><?php esc_html_e( 'ID для платёжной системы', 'art-lms' ); ?></th>
+					<th scope="col" class="<?php echo esc_attr( Art_LMS_Admin_Orders::get_list_column_class( 'gateway' ) ); ?>"><?php esc_html_e( 'Платежный шлюз', 'art-lms' ); ?></th>
+					<th scope="col" class="<?php echo esc_attr( Art_LMS_Admin_Orders::get_list_column_class( 'payment_label' ) ); ?>"><?php esc_html_e( 'ID для платежной системы', 'art-lms' ); ?></th>
 					<th scope="col" class="<?php echo esc_attr( Art_LMS_Admin_Orders::get_list_column_class( 'actions' ) ); ?>"><?php esc_html_e( 'Действия', 'art-lms' ); ?></th>
 				</tr>
 			</thead>

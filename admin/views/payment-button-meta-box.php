@@ -66,7 +66,7 @@ $price_value            = trim( (string) ( $meta['price'] ?? '' ) );
 			</tr>
 			<tr>
 				<th scope="row">
-					<label for="art_lms_compare_price"><?php esc_html_e( 'Зачёркнутая цена (₽)', 'art-lms' ); ?></label>
+					<label for="art_lms_compare_price"><?php esc_html_e( 'Зачеркнутая цена (₽)', 'art-lms' ); ?></label>
 				</th>
 				<td>
 					<?php
@@ -156,7 +156,7 @@ $price_value            = trim( (string) ( $meta['price'] ?? '' ) );
 			role="alert"
 			hidden
 		>
-			<?php esc_html_e( 'Добавьте хотя бы один материал, прежде чем сохранять платёжную кнопку.', 'art-lms' ); ?>
+			<?php esc_html_e( 'Добавьте хотя бы один материал, прежде чем сохранять платежную кнопку.', 'art-lms' ); ?>
 		</p>
 		<div
 			class="art-lms-material-picker<?php echo $is_per_material_access ? ' is-per-material-access' : ''; ?>"

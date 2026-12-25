@@ -35,8 +35,8 @@ class Art_LMS_Gateway_Yoomoney extends Art_LMS_Payment_Gateway {
 	public function get_meta() {
 		return array(
 			'id'          => self::ID,
-			'title'       => __( 'ЮMoney (кошелёк)', 'art-lms' ),
-			'description' => __( 'Приём платежей на личный кошелёк ЮMoney для физлиц.', 'art-lms' ),
+			'title'       => __( 'ЮMoney (кошелек)', 'art-lms' ),
+			'description' => __( 'Прием платежей на личный кошелек ЮMoney для физлиц.', 'art-lms' ),
 		);
 	}
 
@@ -474,7 +474,7 @@ class Art_LMS_Gateway_Yoomoney extends Art_LMS_Payment_Gateway {
 						value="<?php echo esc_attr( $secret_masked ); ?>"
 						class="regular-text"
 						autocomplete="new-password"
-						placeholder="<?php echo esc_attr( ! empty( $settings['notification_secret'] ) ? __( 'Секрет сохранён — измените чтобы заменить', 'art-lms' ) : '' ); ?>"
+						placeholder="<?php echo esc_attr( ! empty( $settings['notification_secret'] ) ? __( 'Секрет сохранен — измените чтобы заменить', 'art-lms' ) : '' ); ?>"
 					>
 				</td>
 			</tr>

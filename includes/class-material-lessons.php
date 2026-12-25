@@ -283,7 +283,7 @@ class Art_LMS_Material_Lessons {
 		>
 			<button type="button" class="art-lms-course__nav-btn art-lms-course__nav-prev" data-art-lms-course-action="prev"><?php esc_html_e( 'Назад', 'art-lms' ); ?></button>
 			<button type="button" class="art-lms-course__nav-btn art-lms-course__nav-toc" data-art-lms-course-action="toc"><?php esc_html_e( 'Навигация', 'art-lms' ); ?></button>
-			<button type="button" class="art-lms-course__nav-btn art-lms-course__nav-next" data-art-lms-course-action="next" <?php disabled( $index >= $total - 1 ); ?>><?php esc_html_e( 'Вперёд', 'art-lms' ); ?></button>
+			<button type="button" class="art-lms-course__nav-btn art-lms-course__nav-next" data-art-lms-course-action="next" <?php disabled( $index >= $total - 1 ); ?>><?php esc_html_e( 'Вперед', 'art-lms' ); ?></button>
 		</nav>
 		<?php
 		return (string) ob_get_clean();

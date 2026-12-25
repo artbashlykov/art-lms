@@ -246,7 +246,7 @@
 			submitCheckout($form);
 		});
 
-		/* Back from the payment page may restore a frozen "Создаём заказ…" button from bfcache. */
+		/* Back from the payment page may restore a frozen "Создаем заказ…" button from bfcache. */
 		window.addEventListener('pageshow', function (event) {
 			if (event.persisted) {
 				setSubmitting($form, false);

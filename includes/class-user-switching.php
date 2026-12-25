@@ -673,7 +673,7 @@ class Art_LMS_User_Switching {
 
 				$message = sprintf(
 					/* translators: 1: other admin login, 2: target user login, 3: human time diff */
-					__( '%1$s уже переключён в аккаунт %2$s (около %3$s назад). Продолжить?', 'art-lms' ),
+					__( '%1$s уже переключен в аккаунт %2$s (около %3$s назад). Продолжить?', 'art-lms' ),
 					$duplicate['user']->user_login,
 					$target->user_login,
 					human_time_diff( $duplicate['login'] )
@@ -745,7 +745,7 @@ class Art_LMS_User_Switching {
 		if ( ! $old_user instanceof WP_User || ! user_can( $old_user, 'manage_options' ) ) {
 			self::delete_switch_state( $switched_user_id );
 			self::clear_switch_cookie();
-			wp_die( esc_html__( 'Возврат к этому пользователю запрещён.', 'art-lms' ), 403 );
+			wp_die( esc_html__( 'Возврат к этому пользователю запрещен.', 'art-lms' ), 403 );
 		}
 
 		// Destroy the switched-to session (same as johnbillion/user-switching on switch-back).

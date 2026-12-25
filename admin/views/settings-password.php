@@ -35,7 +35,7 @@ $login_tab_url     = Art_LMS_Admin_Settings::get_tab_url(
 		<div class="art-lms-panel">
 			<h2><?php esc_html_e( 'О разделе', 'art-lms' ); ?></h2>
 			<p class="description">
-				<?php esc_html_e( 'Своя страница сброса и установки пароля включается автоматически вместе со страницей входа. Оформление (цвета, шрифты, кнопка) берётся из настроек страницы входа. Доступна всем посетителям сайта.', 'art-lms' ); ?>
+				<?php esc_html_e( 'Своя страница сброса и установки пароля включается автоматически вместе со страницей входа. Оформление (цвета, шрифты, кнопка) берется из настроек страницы входа. Доступна всем посетителям сайта.', 'art-lms' ); ?>
 			</p>
 			<?php if ( ! $is_enabled ) : ?>
 				<p class="description">
@@ -43,7 +43,7 @@ $login_tab_url     = Art_LMS_Admin_Settings::get_tab_url(
 					echo wp_kses(
 						sprintf(
 							/* translators: %s: link to login settings tab */
-							__( 'Сейчас страница входа выключена — кастомная страница пароля не используется. Включите её во вкладке %s.', 'art-lms' ),
+							__( 'Сейчас страница входа выключена — кастомная страница пароля не используется. Включите ее во вкладке %s.', 'art-lms' ),
 							'<a href="' . esc_url( $login_tab_url ) . '">' . esc_html__( 'Страница входа', 'art-lms' ) . '</a>'
 						),
 						array(
@@ -237,7 +237,7 @@ $login_tab_url     = Art_LMS_Admin_Settings::get_tab_url(
 						</td>
 					</tr>
 					<tr>
-						<th scope="row"><label for="art_lms_password_msg_changed"><?php esc_html_e( 'Пароль изменён', 'art-lms' ); ?></label></th>
+						<th scope="row"><label for="art_lms_password_msg_changed"><?php esc_html_e( 'Пароль изменен', 'art-lms' ); ?></label></th>
 						<td>
 							<textarea class="large-text" rows="3" id="art_lms_password_msg_changed" name="<?php echo esc_attr( $option ); ?>[messages][password_changed]"><?php echo esc_textarea( $messages['password_changed'] ); ?></textarea>
 						</td>

@@ -422,7 +422,7 @@
 
 		return window.confirm(
 			(cfg.strings && cfg.strings.unsavedChanges) ||
-				'Есть несохранённые изменения. Выйти без сохранения?'
+				'Есть несохраненные изменения. Выйти без сохранения?'
 		);
 	}
 
@@ -839,10 +839,10 @@
 
 	function getRequiredFieldMessages() {
 		return {
-			title: (cfg.strings && cfg.strings.titleRequired) || 'Укажите заголовок платёжной кнопки.',
+			title: (cfg.strings && cfg.strings.titleRequired) || 'Укажите заголовок платежной кнопки.',
 			productName: (cfg.strings && cfg.strings.productNameRequired) || 'Укажите название продукта.',
 			price: (cfg.strings && cfg.strings.priceRequired) || 'Укажите цену.',
-			materials: (cfg.strings && cfg.strings.materialsRequired) || 'Добавьте хотя бы один материал, прежде чем сохранять платёжную кнопку.',
+			materials: (cfg.strings && cfg.strings.materialsRequired) || 'Добавьте хотя бы один материал, прежде чем сохранять платежную кнопку.',
 		};
 	}
 
@@ -891,7 +891,7 @@
 			return missing[0].message;
 		}
 
-		return (cfg.strings && cfg.strings.requiredFieldsSummary) || 'Заполните обязательные поля перед сохранением платёжной кнопки.';
+		return (cfg.strings && cfg.strings.requiredFieldsSummary) || 'Заполните обязательные поля перед сохранением платежной кнопки.';
 	}
 
 	function shouldBlockPaymentButtonSave() {

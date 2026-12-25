@@ -79,8 +79,8 @@ class Art_LMS_Admin_Orders {
 			'access_expiry' => __( 'Доступ истекает', 'art-lms' ),
 			'amount'        => __( 'Сумма', 'art-lms' ),
 			'status'        => __( 'Статус', 'art-lms' ),
-			'gateway'       => __( 'Платёжный шлюз', 'art-lms' ),
-			'payment_label' => __( 'ID для платёжной системы', 'art-lms' ),
+			'gateway'       => __( 'Платежный шлюз', 'art-lms' ),
+			'payment_label' => __( 'ID для платежной системы', 'art-lms' ),
 			'actions'       => __( 'Действия', 'art-lms' ),
 		);
 	}
@@ -343,7 +343,8 @@ class Art_LMS_Admin_Orders {
 			$access_expiry = '';
 		}
 
-		$trash = isset( $_GET['trash'] ) && '1' === (string) wp_unslash( $_GET['trash'] );
+		$trash_raw = isset( $_GET['trash'] ) ? sanitize_key( wp_unslash( $_GET['trash'] ) ) : '';
+		$trash     = '1' === $trash_raw;
 
 		return array(
 			'buyer'         => isset( $_GET['buyer'] ) ? sanitize_text_field( wp_unslash( $_GET['buyer'] ) ) : '',
@@ -861,9 +862,11 @@ class Art_LMS_Admin_Orders {
 		global $wpdb;
 
 		$table = Art_LMS_Orders::table_name();
-		$ids   = $wpdb->get_col(
+		// phpcs:disable WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Table name and trash SQL are plugin-controlled; LIMIT is a fixed integer.
+		$ids = $wpdb->get_col(
 			'SELECT id FROM `' . $table . '` WHERE ' . Art_LMS_Orders::sql_only_trashed() . ' ORDER BY id ASC LIMIT 500'
 		);
+		// phpcs:enable WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter
 
 		$result = Art_LMS_Orders::delete_permanently_many( array_map( 'absint', $ids ? $ids : array() ) );
 
@@ -895,7 +898,8 @@ class Art_LMS_Admin_Orders {
 			$bulk_action = sanitize_key( wp_unslash( $_POST['bulk_action2'] ) );
 		}
 
-		$in_trash = isset( $_POST['trash'] ) && '1' === (string) wp_unslash( $_POST['trash'] );
+		$trash_raw = isset( $_POST['trash'] ) ? sanitize_key( wp_unslash( $_POST['trash'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified above.
+		$in_trash  = '1' === $trash_raw;
 
 		$redirect_args = array(
 			'buyer'         => isset( $_POST['buyer'] ) ? sanitize_text_field( wp_unslash( $_POST['buyer'] ) ) : '',
@@ -1033,7 +1037,7 @@ class Art_LMS_Admin_Orders {
 		}
 
 		if ( 'order_updated' === $notice ) {
-			echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Заказ сохранён.', 'art-lms' ) . '</p></div>';
+			echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Заказ сохранен.', 'art-lms' ) . '</p></div>';
 		}
 
 		if ( 'order_paid' === $notice ) {
@@ -1041,11 +1045,11 @@ class Art_LMS_Admin_Orders {
 		}
 
 		if ( 'order_status_updated' === $notice ) {
-			echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Статус заказа обновлён.', 'art-lms' ) . '</p></div>';
+			echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Статус заказа обновлен.', 'art-lms' ) . '</p></div>';
 		}
 
 		if ( 'order_trashed' === $notice || 'order_deleted' === $notice ) {
-			echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Заказ перемещён в корзину.', 'art-lms' ) . '</p></div>';
+			echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Заказ перемещен в корзину.', 'art-lms' ) . '</p></div>';
 		}
 
 		if ( 'order_restored' === $notice ) {
@@ -1053,14 +1057,14 @@ class Art_LMS_Admin_Orders {
 		}
 
 		if ( 'order_deleted_permanently' === $notice ) {
-			echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Заказ удалён навсегда.', 'art-lms' ) . '</p></div>';
+			echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Заказ удален навсегда.', 'art-lms' ) . '</p></div>';
 		}
 
 		if ( 'orders_bulk_trashed' === $notice || 'orders_bulk_deleted' === $notice ) {
 			$deleted_count = isset( $_GET['art_lms_deleted_count'] ) ? absint( $_GET['art_lms_deleted_count'] ) : 0;
 			$message       = sprintf(
 				/* translators: %d: number of trashed orders */
-				_n( 'В корзину перемещён %d заказ.', 'В корзину перемещено заказов: %d.', $deleted_count, 'art-lms' ),
+				_n( 'В корзину перемещен %d заказ.', 'В корзину перемещено заказов: %d.', $deleted_count, 'art-lms' ),
 				$deleted_count
 			);
 			echo '<div class="notice notice-success is-dismissible"><p>' . esc_html( $message ) . '</p></div>';
@@ -1080,7 +1084,7 @@ class Art_LMS_Admin_Orders {
 			$deleted_count = isset( $_GET['art_lms_deleted_count'] ) ? absint( $_GET['art_lms_deleted_count'] ) : 0;
 			$message       = sprintf(
 				/* translators: %d: number of permanently deleted orders */
-				_n( 'Навсегда удалён %d заказ.', 'Навсегда удалено заказов: %d.', $deleted_count, 'art-lms' ),
+				_n( 'Навсегда удален %d заказ.', 'Навсегда удалено заказов: %d.', $deleted_count, 'art-lms' ),
 				$deleted_count
 			);
 			echo '<div class="notice notice-success is-dismissible"><p>' . esc_html( $message ) . '</p></div>';
@@ -1090,7 +1094,7 @@ class Art_LMS_Admin_Orders {
 			$deleted_count = isset( $_GET['art_lms_deleted_count'] ) ? absint( $_GET['art_lms_deleted_count'] ) : 0;
 			$message       = sprintf(
 				/* translators: %d: number of permanently deleted orders */
-				_n( 'Корзина очищена: удалён %d заказ.', 'Корзина очищена: удалено заказов: %d.', $deleted_count, 'art-lms' ),
+				_n( 'Корзина очищена: удален %d заказ.', 'Корзина очищена: удалено заказов: %d.', $deleted_count, 'art-lms' ),
 				$deleted_count
 			);
 			echo '<div class="notice notice-success is-dismissible"><p>' . esc_html( $message ) . '</p></div>';

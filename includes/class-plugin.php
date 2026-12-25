@@ -52,6 +52,8 @@ class Art_LMS_Plugin {
 		require_once ART_LMS_PLUGIN_DIR . 'includes/class-formatting.php';
 		require_once ART_LMS_PLUGIN_DIR . 'includes/class-materials.php';
 		require_once ART_LMS_PLUGIN_DIR . 'includes/class-material-lessons.php';
+		require_once ART_LMS_PLUGIN_DIR . 'includes/class-course-builder.php';
+		require_once ART_LMS_PLUGIN_DIR . 'includes/class-course-frontend.php';
 		require_once ART_LMS_PLUGIN_DIR . 'includes/class-embeds.php';
 		require_once ART_LMS_PLUGIN_DIR . 'includes/class-protected-media.php';
 		require_once ART_LMS_PLUGIN_DIR . 'includes/class-payment-buttons.php';
@@ -90,6 +92,7 @@ class Art_LMS_Plugin {
 		require_once ART_LMS_PLUGIN_DIR . 'admin/class-admin-menu.php';
 		require_once ART_LMS_PLUGIN_DIR . 'admin/class-admin-orders.php';
 		require_once ART_LMS_PLUGIN_DIR . 'admin/class-admin-materials.php';
+		require_once ART_LMS_PLUGIN_DIR . 'admin/class-admin-course-builder.php';
 		require_once ART_LMS_PLUGIN_DIR . 'admin/class-admin-payment-buttons.php';
 		require_once ART_LMS_PLUGIN_DIR . 'admin/class-admin-payment-button-editor.php';
 		require_once ART_LMS_PLUGIN_DIR . 'admin/class-admin-users.php';
@@ -107,6 +110,7 @@ class Art_LMS_Plugin {
 		// Register before init fires — otherwise switch handler never runs in the same request.
 		add_action( 'plugins_loaded', array( 'Art_LMS_User_Switching', 'boot' ), 20 );
 		add_action( 'init', array( 'Art_LMS_Materials', 'register_post_type' ), 0 );
+		add_action( 'init', array( 'Art_LMS_Course_Builder', 'register_post_types' ), 0 );
 		add_action( 'init', array( 'Art_LMS_Payment_Buttons', 'register_post_type' ), 0 );
 		add_action( 'init', array( 'Art_LMS_Payment_Buttons', 'register_meta' ), 0 );
 		add_action( 'init', array( $this, 'init' ) );
@@ -129,6 +133,8 @@ class Art_LMS_Plugin {
 		Art_LMS_Frontend_Seo::init();
 		Art_LMS_Cache_Control::init();
 		Art_LMS_Materials::init();
+		Art_LMS_Course_Builder::init();
+		Art_LMS_Course_Frontend::init();
 		Art_LMS_Embeds::init();
 		Art_LMS_Protected_Media::init();
 		Art_LMS_Payment_Buttons::init();
@@ -145,6 +151,7 @@ class Art_LMS_Plugin {
 		Art_LMS_Shortcodes::init();
 		Art_LMS_Blocks::init();
 		Art_LMS_Public::init();
+		Art_LMS_Admin_Course_Builder::init();
 		add_action( 'rest_api_init', array( 'Art_LMS_Admin_Orders', 'register_rest_routes' ) );
 	}
 

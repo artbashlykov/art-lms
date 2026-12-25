@@ -59,6 +59,42 @@ class Art_LMS_Payment_Buttons {
 		add_filter( 'posts_groupby', array( __CLASS__, 'filter_admin_list_search_groupby' ), 10, 2 );
 		add_filter( 'rest_pre_insert_' . self::POST_TYPE, array( __CLASS__, 'validate_payment_button_rest_save' ), 10, 2 );
 		add_filter( 'wp_insert_post_data', array( __CLASS__, 'preserve_archived_status_on_save' ), 10, 2 );
+		add_filter( 'rest_pre_dispatch', array( __CLASS__, 'rest_guard_payment_button' ), 10, 3 );
+	}
+
+	/**
+	 * Block public REST access to payment buttons.
+	 *
+	 * Checkout and payment webhooks use art-lms/v1 routes and are not affected.
+	 *
+	 * @param mixed           $result  Response to replace.
+	 * @param WP_REST_Server  $server  REST server instance.
+	 * @param WP_REST_Request $request Request object.
+	 * @return mixed
+	 */
+	public static function rest_guard_payment_button( $result, $server, $request ) {
+		unset( $server );
+
+		if ( null !== $result || ! ( $request instanceof WP_REST_Request ) ) {
+			return $result;
+		}
+
+		$route = (string) $request->get_route();
+		$base  = '/wp/v2/' . self::POST_TYPE;
+
+		if ( 0 !== strpos( $route, $base ) ) {
+			return $result;
+		}
+
+		if ( current_user_can( 'manage_options' ) ) {
+			return $result;
+		}
+
+		return new WP_Error(
+			'rest_forbidden',
+			__( 'Доступ к платежным кнопкам ограничен.', 'art-lms' ),
+			array( 'status' => 403 )
+		);
 	}
 
 	/**
@@ -337,7 +373,7 @@ class Art_LMS_Payment_Buttons {
 		if ( '' === trim( (string) $title ) ) {
 			return new WP_Error(
 				'art_lms_title_required',
-				__( 'Укажите заголовок платёжной кнопки.', 'art-lms' ),
+				__( 'Укажите заголовок платежной кнопки.', 'art-lms' ),
 				array( 'status' => 400 )
 			);
 		}
@@ -361,7 +397,7 @@ class Art_LMS_Payment_Buttons {
 		if ( self::has_available_materials() && empty( self::normalize_material_ids( $material_ids ) ) ) {
 			return new WP_Error(
 				'art_lms_materials_required',
-				__( 'Добавьте хотя бы один материал к платёжной кнопке.', 'art-lms' ),
+				__( 'Добавьте хотя бы один материал к платежной кнопке.', 'art-lms' ),
 				array( 'status' => 400 )
 			);
 		}
@@ -481,7 +517,7 @@ class Art_LMS_Payment_Buttons {
 		if ( empty( self::normalize_material_ids( $value ) ) ) {
 			return new WP_Error(
 				'rest_invalid_param',
-				__( 'Добавьте хотя бы один материал к платёжной кнопке.', 'art-lms' ),
+				__( 'Добавьте хотя бы один материал к платежной кнопке.', 'art-lms' ),
 				array( 'status' => 400 )
 			);
 		}
@@ -808,21 +844,21 @@ class Art_LMS_Payment_Buttons {
 		$button_id = absint( $button_id );
 
 		if ( ! $button_id ) {
-			return new WP_Error( 'missing_product', __( 'Выберите платёжную кнопку.', 'art-lms' ) );
+			return new WP_Error( 'missing_product', __( 'Выберите платежную кнопку.', 'art-lms' ) );
 		}
 
 		$button = get_post( $button_id );
 
 		if ( ! $button || self::POST_TYPE !== $button->post_type ) {
-			return new WP_Error( 'invalid_product', __( 'Платёжная кнопка не найдена.', 'art-lms' ) );
+			return new WP_Error( 'invalid_product', __( 'Платежная кнопка не найдена.', 'art-lms' ) );
 		}
 
 		if ( self::is_archived( $button_id ) ) {
-			return new WP_Error( 'archived_product', __( 'Платёжная кнопка находится в архиве.', 'art-lms' ) );
+			return new WP_Error( 'archived_product', __( 'Платежная кнопка находится в архиве.', 'art-lms' ) );
 		}
 
 		if ( 'publish' !== $button->post_status ) {
-			return new WP_Error( 'invalid_product', __( 'Платёжная кнопка не опубликована.', 'art-lms' ) );
+			return new WP_Error( 'invalid_product', __( 'Платежная кнопка не опубликована.', 'art-lms' ) );
 		}
 
 		if ( ! self::is_enabled( $button_id ) ) {
@@ -1652,8 +1688,8 @@ class Art_LMS_Payment_Buttons {
 				sprintf(
 					/* translators: %d: number of payment buttons */
 					_n(
-						'%d платёжная кнопка перенесена в архив и выключена для новых оплат.',
-						'%d платёжных кнопок перенесено в архив и выключено для новых оплат.',
+						'%d платежная кнопка перенесена в архив и выключена для новых оплат.',
+						'%d платежных кнопок перенесено в архив и выключено для новых оплат.',
 						$done,
 						'art-lms'
 					),
@@ -1669,8 +1705,8 @@ class Art_LMS_Payment_Buttons {
 			sprintf(
 				/* translators: %d: number of payment buttons */
 				_n(
-					'%d платёжная кнопка возвращена из архива (остаётся выключенной — включите вручную при необходимости).',
-					'%d платёжных кнопок возвращено из архива (остаются выключенными — включите вручную при необходимости).',
+					'%d платежная кнопка возвращена из архива (остается выключенной — включите вручную при необходимости).',
+					'%d платежных кнопок возвращено из архива (остаются выключенными — включите вручную при необходимости).',
 					$done,
 					'art-lms'
 				),

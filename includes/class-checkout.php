@@ -59,7 +59,7 @@ class Art_LMS_Checkout {
 		$gateway = Art_LMS_Payment_Gateway_Registry::get_for_order( $order );
 
 		if ( ! $gateway ) {
-			wp_die( esc_html__( 'Платёжный шлюз не найден.', 'art-lms' ), '', array( 'response' => 500 ) );
+			wp_die( esc_html__( 'Платежный шлюз не найден.', 'art-lms' ), '', array( 'response' => 500 ) );
 		}
 
 		if ( $gateway->should_skip_external_payment( $order ) ) {
@@ -461,7 +461,7 @@ class Art_LMS_Checkout {
 				'restUrl'  => esc_url_raw( rest_url( 'art-lms/v1/checkout/submit' ) ),
 				'nonce'    => wp_create_nonce( 'wp_rest' ),
 				'strings'  => array(
-					'submitting'            => __( 'Создаём заказ…', 'art-lms' ),
+					'submitting'            => __( 'Создаем заказ…', 'art-lms' ),
 					'submitFailed'          => Art_LMS_Settings::format_checkout_form_message( 'create_order_failed' ),
 					'verificationPending'   => Art_LMS_Settings::format_checkout_form_message( 'email_verification_sent' ),
 				),

@@ -306,7 +306,7 @@ $page_pickers     = array(
 
 					<p class="description">
 
-						<?php esc_html_e( 'Применяется только к новым email, которых ещё нет в WordPress. Текст письма настраивается в разделе «Письма».', 'art-lms' ); ?>
+						<?php esc_html_e( 'Применяется только к новым email, которых еще нет в WordPress. Текст письма настраивается в разделе «Письма».', 'art-lms' ); ?>
 
 					</p>
 

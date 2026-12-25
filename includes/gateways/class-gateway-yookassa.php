@@ -39,7 +39,7 @@ class Art_LMS_Gateway_Yookassa extends Art_LMS_Payment_Gateway {
 		return array(
 			'id'          => self::ID,
 			'title'       => __( 'ЮKassa', 'art-lms' ),
-			'description' => __( 'Приём платежей через ЮKassa: банковские карты, СБП, ЮMoney и другие способы. Для ИП, самозанятых и юрлиц.', 'art-lms' ),
+			'description' => __( 'Прием платежей через ЮKassa: банковские карты, СБП, ЮMoney и другие способы. Для ИП, самозанятых и юрлиц.', 'art-lms' ),
 		);
 	}
 
@@ -136,7 +136,7 @@ class Art_LMS_Gateway_Yookassa extends Art_LMS_Payment_Gateway {
 
 		if ( ! wp_http_validate_url( $redirect_url ) ) {
 			wp_die(
-				esc_html__( 'ЮKassa: некорректный URL платёжной страницы.', 'art-lms' ),
+				esc_html__( 'ЮKassa: некорректный URL платежной страницы.', 'art-lms' ),
 				'',
 				array( 'response' => 500 )
 			);
@@ -460,7 +460,7 @@ class Art_LMS_Gateway_Yookassa extends Art_LMS_Payment_Gateway {
 		if ( is_wp_error( $verified ) ) {
 			return new WP_Error(
 				'yookassa_verify_failed',
-				__( 'Не удалось проверить платёж в ЮKassa.', 'art-lms' ),
+				__( 'Не удалось проверить платеж в ЮKassa.', 'art-lms' ),
 				array( 'status' => 403 )
 			);
 		}
@@ -468,7 +468,7 @@ class Art_LMS_Gateway_Yookassa extends Art_LMS_Payment_Gateway {
 		if ( 'succeeded' !== ( $verified['status'] ?? '' ) ) {
 			return new WP_Error(
 				'yookassa_not_succeeded',
-				__( 'Платёж в ЮKassa ещё не завершён.', 'art-lms' ),
+				__( 'Платеж в ЮKassa еще не завершен.', 'art-lms' ),
 				array( 'status' => 400 )
 			);
 		}
@@ -578,7 +578,7 @@ class Art_LMS_Gateway_Yookassa extends Art_LMS_Payment_Gateway {
 						class="regular-text"
 						autocomplete="off"
 					>
-					<p class="description"><?php esc_html_e( 'Берётся в личном кабинете ЮKassa → Настройки → shopId.', 'art-lms' ); ?></p>
+					<p class="description"><?php esc_html_e( 'Берется в личном кабинете ЮKassa → Настройки → shopId.', 'art-lms' ); ?></p>
 				</td>
 			</tr>
 			<tr>
@@ -591,7 +591,7 @@ class Art_LMS_Gateway_Yookassa extends Art_LMS_Payment_Gateway {
 						value="<?php echo esc_attr( $secret_masked ); ?>"
 						class="regular-text"
 						autocomplete="new-password"
-						placeholder="<?php echo esc_attr( ! empty( $settings['secret_key'] ) ? __( 'Ключ сохранён — измените чтобы заменить', 'art-lms' ) : '' ); ?>"
+						placeholder="<?php echo esc_attr( ! empty( $settings['secret_key'] ) ? __( 'Ключ сохранен — измените чтобы заменить', 'art-lms' ) : '' ); ?>"
 					>
 					<p class="description"><?php esc_html_e( 'Секретный ключ API из личного кабинета ЮKassa. Для тестового магазина ключ начинается с test_, для боевого — с live_.', 'art-lms' ); ?></p>
 				</td>
@@ -662,7 +662,7 @@ class Art_LMS_Gateway_Yookassa extends Art_LMS_Payment_Gateway {
 			</summary>
 			<div class="art-lms-collapsible-panel__content">
 				<p class="description">
-					<?php esc_html_e( 'Для ИП и ООО с подключённой онлайн-кассой в ЮKassa. Самозанятые пробивают чеки отдельно через «Мой налог».', 'art-lms' ); ?>
+					<?php esc_html_e( 'Для ИП и ООО с подключенной онлайн-кассой в ЮKassa. Самозанятые пробивают чеки отдельно через «Мой налог».', 'art-lms' ); ?>
 					<a href="https://yookassa.ru/docs/support/merchant/payments/settings54fz" target="_blank" rel="noopener noreferrer">
 						<?php esc_html_e( 'Справка ЮKassa', 'art-lms' ); ?>
 					</a>
@@ -683,7 +683,7 @@ class Art_LMS_Gateway_Yookassa extends Art_LMS_Payment_Gateway {
 								<?php esc_html_e( 'Передавать данные для чека при создании платежа', 'art-lms' ); ?>
 							</label>
 							<p class="description">
-								<?php esc_html_e( 'Email покупателя на checkout обязателен. Название позиции в чеке — из платёжной кнопки.', 'art-lms' ); ?>
+								<?php esc_html_e( 'Email покупателя на checkout обязателен. Название позиции в чеке — из платежной кнопки.', 'art-lms' ); ?>
 							</p>
 						</td>
 					</tr>
@@ -700,7 +700,7 @@ class Art_LMS_Gateway_Yookassa extends Art_LMS_Payment_Gateway {
 						</td>
 					</tr>
 					<tr>
-						<th scope="row"><label for="yookassa_receipt_payment_subject"><?php esc_html_e( 'Предмет расчёта', 'art-lms' ); ?></label></th>
+						<th scope="row"><label for="yookassa_receipt_payment_subject"><?php esc_html_e( 'Предмет расчета', 'art-lms' ); ?></label></th>
 						<td>
 							<select id="yookassa_receipt_payment_subject" name="<?php echo esc_attr( $field_name ); ?>[receipt_payment_subject]">
 								<?php foreach ( Art_LMS_Yookassa_Receipt::get_payment_subject_options() as $value => $label ) : ?>
@@ -713,7 +713,7 @@ class Art_LMS_Gateway_Yookassa extends Art_LMS_Payment_Gateway {
 						</td>
 					</tr>
 					<tr>
-						<th scope="row"><label for="yookassa_receipt_payment_mode"><?php esc_html_e( 'Способ расчёта', 'art-lms' ); ?></label></th>
+						<th scope="row"><label for="yookassa_receipt_payment_mode"><?php esc_html_e( 'Способ расчета', 'art-lms' ); ?></label></th>
 						<td>
 							<select id="yookassa_receipt_payment_mode" name="<?php echo esc_attr( $field_name ); ?>[receipt_payment_mode]">
 								<?php foreach ( Art_LMS_Yookassa_Receipt::get_payment_mode_options() as $value => $label ) : ?>
@@ -722,7 +722,7 @@ class Art_LMS_Gateway_Yookassa extends Art_LMS_Payment_Gateway {
 									</option>
 								<?php endforeach; ?>
 							</select>
-							<p class="description"><?php esc_html_e( 'При мгновенной выдаче доступа после оплаты — «Полный расчёт».', 'art-lms' ); ?></p>
+							<p class="description"><?php esc_html_e( 'При мгновенной выдаче доступа после оплаты — «Полный расчет».', 'art-lms' ); ?></p>
 						</td>
 					</tr>
 					<tr>

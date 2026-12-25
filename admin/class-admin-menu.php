@@ -397,7 +397,7 @@ class Art_LMS_Admin_Menu {
 
 
 
-		if ( in_array( $screen->post_type, array( Art_LMS_Materials::POST_TYPE, Art_LMS_Payment_Buttons::POST_TYPE ), true ) ) {
+		if ( in_array( $screen->post_type, array( Art_LMS_Materials::POST_TYPE, Art_LMS_Payment_Buttons::POST_TYPE, Art_LMS_Course_Builder::BLOCK_POST_TYPE, Art_LMS_Course_Builder::LESSON_POST_TYPE ), true ) ) {
 
 			return self::MENU_SLUG;
 
@@ -447,7 +447,7 @@ class Art_LMS_Admin_Menu {
 
 
 
-		if ( Art_LMS_Materials::POST_TYPE === $screen->post_type ) {
+		if ( in_array( $screen->post_type, array( Art_LMS_Materials::POST_TYPE, Art_LMS_Course_Builder::BLOCK_POST_TYPE, Art_LMS_Course_Builder::LESSON_POST_TYPE ), true ) ) {
 
 			return Art_LMS_Admin_Materials::PAGE_LIST;
 
@@ -538,13 +538,13 @@ class Art_LMS_Admin_Menu {
 					'requireMaterials'     => Art_LMS_Payment_Buttons::has_available_materials(),
 					'strings'          => array(
 						'remove'                => __( 'Удалить', 'art-lms' ),
-						'unsavedChanges'        => __( 'Есть несохранённые изменения. Выйти без сохранения?', 'art-lms' ),
+						'unsavedChanges'        => __( 'Есть несохраненные изменения. Выйти без сохранения?', 'art-lms' ),
 						'unsavedWarning'        => __( 'Изменения могут быть потеряны.', 'art-lms' ),
-						'titleRequired'         => __( 'Укажите заголовок платёжной кнопки.', 'art-lms' ),
+						'titleRequired'         => __( 'Укажите заголовок платежной кнопки.', 'art-lms' ),
 						'productNameRequired'   => __( 'Укажите название продукта.', 'art-lms' ),
 						'priceRequired'         => __( 'Укажите цену.', 'art-lms' ),
-						'materialsRequired'     => __( 'Добавьте хотя бы один материал, прежде чем сохранять платёжную кнопку.', 'art-lms' ),
-						'requiredFieldsSummary' => __( 'Заполните обязательные поля перед сохранением платёжной кнопки.', 'art-lms' ),
+						'materialsRequired'     => __( 'Добавьте хотя бы один материал, прежде чем сохранять платежную кнопку.', 'art-lms' ),
+						'requiredFieldsSummary' => __( 'Заполните обязательные поля перед сохранением платежной кнопки.', 'art-lms' ),
 						'copy'                  => __( 'Скопировать', 'art-lms' ),
 						'copied'                => __( 'Скопировано!', 'art-lms' ),
 						'copyFailed'            => __( 'Не удалось скопировать.', 'art-lms' ),
@@ -719,7 +719,7 @@ class Art_LMS_Admin_Menu {
 							'pageUrls' => Art_LMS_Pages::get_admin_page_urls(),
 							'homeUrl'  => home_url( '/' ),
 							'strings'  => array(
-								'creating'     => __( 'Создаём страницу…', 'art-lms' ),
+								'creating'     => __( 'Создаем страницу…', 'art-lms' ),
 								'createFailed' => __( 'Не удалось создать страницу.', 'art-lms' ),
 								'editPage'     => __( 'Редактировать страницу', 'art-lms' ),
 								'viewPage'     => __( 'Перейти', 'art-lms' ),
@@ -815,7 +815,7 @@ class Art_LMS_Admin_Menu {
 
 						'searching'    => __( 'Ищем пользователя…', 'art-lms' ),
 
-						'lookupFailed' => __( 'Не удалось найти пользователя. Попробуйте ещё раз.', 'art-lms' ),
+						'lookupFailed' => __( 'Не удалось найти пользователя. Попробуйте еще раз.', 'art-lms' ),
 
 						'materialsPrefix' => __( 'Материалы:', 'art-lms' ),
 
@@ -920,7 +920,7 @@ class Art_LMS_Admin_Menu {
 		return array(
 			'closeText'   => __( 'Закрыть', 'art-lms' ),
 			'prevText'    => __( 'Назад', 'art-lms' ),
-			'nextText'    => __( 'Вперёд', 'art-lms' ),
+			'nextText'    => __( 'Вперед', 'art-lms' ),
 			'currentText' => __( 'Сегодня', 'art-lms' ),
 			'monthNames'  => array(
 				__( 'Январь', 'art-lms' ),

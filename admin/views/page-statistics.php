@@ -132,7 +132,7 @@ $chart_height_px = 220;
 		</div>
 
 		<div class="art-lms-panel art-lms-statistics-gateways-panel">
-			<h2><?php esc_html_e( 'Платёжные шлюзы', 'art-lms' ); ?></h2>
+			<h2><?php esc_html_e( 'Платежные шлюзы', 'art-lms' ); ?></h2>
 
 			<?php if ( empty( $gateways ) ) : ?>
 				<p class="description"><?php esc_html_e( 'За выбранный период заказов по шлюзам пока нет.', 'art-lms' ); ?></p>
@@ -235,7 +235,7 @@ $chart_height_px = 220;
 	</div>
 
 	<div class="art-lms-panel art-lms-statistics-products-panel">
-		<h2><?php esc_html_e( 'Продажи по платёжным кнопкам', 'art-lms' ); ?></h2>
+		<h2><?php esc_html_e( 'Продажи по платежным кнопкам', 'art-lms' ); ?></h2>
 
 		<?php if ( empty( $products ) ) : ?>
 			<p class="description"><?php esc_html_e( 'За выбранный период продаж по кнопкам пока нет.', 'art-lms' ); ?></p>
@@ -243,7 +243,7 @@ $chart_height_px = 220;
 			<table class="widefat striped art-lms-statistics-products-table art-lms-table--cards">
 				<thead>
 					<tr>
-						<th><?php esc_html_e( 'Платёжная кнопка', 'art-lms' ); ?></th>
+						<th><?php esc_html_e( 'Платежная кнопка', 'art-lms' ); ?></th>
 						<th><?php esc_html_e( 'Продаж', 'art-lms' ); ?></th>
 						<th><?php esc_html_e( 'Выручка', 'art-lms' ); ?></th>
 						<th><?php esc_html_e( 'Доля', 'art-lms' ); ?></th>

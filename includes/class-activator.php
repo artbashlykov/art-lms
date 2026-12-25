@@ -44,6 +44,8 @@ class Art_LMS_Activator {
 		require_once ART_LMS_PLUGIN_DIR . 'includes/class-payment-buttons.php';
 
 		Art_LMS_Materials::register_post_type();
+		require_once ART_LMS_PLUGIN_DIR . 'includes/class-course-builder.php';
+		Art_LMS_Course_Builder::register_post_types();
 		Art_LMS_Payment_Buttons::register_post_type();
 		Art_LMS_Payment_Buttons::register_post_status();
 	}

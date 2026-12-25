@@ -241,7 +241,7 @@ abstract class Art_LMS_Payment_Gateway {
 				<?php
 				printf(
 					/* translators: %s: payment gateway name */
-					esc_html__( 'Ещё нет %s?', 'art-lms' ),
+					esc_html__( 'Еще нет %s?', 'art-lms' ),
 					esc_html( $title )
 				);
 				?>
@@ -463,7 +463,7 @@ abstract class Art_LMS_Payment_Gateway {
 	 * @return string
 	 */
 	protected function get_webhook_test_pending_message() {
-		return __( 'Нажмите «Протестировать» в настройках платёжной системы — результат появится здесь.', 'art-lms' );
+		return __( 'Нажмите «Протестировать» в настройках платежной системы — результат появится здесь.', 'art-lms' );
 	}
 
 	/**
@@ -531,7 +531,7 @@ abstract class Art_LMS_Payment_Gateway {
 					<?php
 					printf(
 						/* translators: %s: error message */
-						esc_html__( 'Тест не прошёл: %s', 'art-lms' ),
+						esc_html__( 'Тест не прошел: %s', 'art-lms' ),
 						esc_html( $last_test['message'] )
 					);
 					?>

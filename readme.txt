@@ -4,7 +4,7 @@ Tags: lms, elearning, payments, digital products, checkout
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.18.28
+Stable tag: 2.19.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -18,6 +18,7 @@ Main features:
 
 * Payment buttons and a customizable checkout page
 * Automatic material delivery after payment
+* Course builder: blocks and lessons inside a material
 * Customer account area
 * Multiple payment gateway support
 * Sales and order statistics in the admin area
@@ -87,6 +88,14 @@ When a customer completes checkout with a live payment gateway enabled, the plug
 By default, no. If you enable **Delete all plugin data when uninstalling ART LMS** in the general plugin settings and then delete the plugin from the Plugins screen, the plugin removes its custom database tables, settings, materials, payment buttons, order/access records, plugin-specific user meta, and the `art_lms_customer` role. WordPress pages you selected in the settings are not deleted.
 
 == Changelog ==
+
+= 2.19.0 =
+* Course builder: a material can be split into blocks and lessons, each with its own page.
+* Course: free or linear lesson order. In linear mode the next lesson opens after the previous published lesson is opened.
+* Course: students see only published blocks and lessons. Drafts stay visible to administrators.
+* Media: files used in materials are stored in a private folder and served only to buyers.
+* Security: guests cannot read payment button data through REST.
+* Performance: course pages load a lighter outline and write progress only when it changes.
 
 = 2.18.28 =
 * Content: a standalone VK or Rutube video link becomes an embedded player on site pages while ART LMS is active.

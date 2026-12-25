@@ -33,7 +33,7 @@ class Art_LMS_Gateway_Prodamus extends Art_LMS_Payment_Gateway {
 		return array(
 			'id'          => self::ID,
 			'title'       => __( 'Prodamus', 'art-lms' ),
-			'description' => __( 'Приём платежей через платёжную форму Prodamus: карты, СБП, рассрочки и другие методы.', 'art-lms' ),
+			'description' => __( 'Прием платежей через платежную форму Prodamus: карты, СБП, рассрочки и другие методы.', 'art-lms' ),
 		);
 	}
 
@@ -114,7 +114,7 @@ class Art_LMS_Gateway_Prodamus extends Art_LMS_Payment_Gateway {
 
 		if ( ! wp_http_validate_url( $redirect_url ) ) {
 			wp_die(
-				esc_html__( 'Prodamus: некорректный URL платёжной формы.', 'art-lms' ),
+				esc_html__( 'Prodamus: некорректный URL платежной формы.', 'art-lms' ),
 				'',
 				array( 'response' => 500 )
 			);
@@ -137,7 +137,7 @@ class Art_LMS_Gateway_Prodamus extends Art_LMS_Payment_Gateway {
 		$secret   = (string) ( $settings['secret_key'] ?? '' );
 
 		if ( '' === $payform || ! wp_http_validate_url( $payform ) ) {
-			return new WP_Error( 'prodamus_misconfigured', __( 'Prodamus: укажите URL платёжной формы в настройках шлюза.', 'art-lms' ) );
+			return new WP_Error( 'prodamus_misconfigured', __( 'Prodamus: укажите URL платежной формы в настройках шлюза.', 'art-lms' ) );
 		}
 
 		if ( '' === $secret ) {
@@ -685,7 +685,7 @@ class Art_LMS_Gateway_Prodamus extends Art_LMS_Payment_Gateway {
 		?>
 		<table class="form-table" role="presentation">
 			<tr>
-				<th scope="row"><label for="prodamus_payform_url"><?php esc_html_e( 'URL платёжной формы', 'art-lms' ); ?></label></th>
+				<th scope="row"><label for="prodamus_payform_url"><?php esc_html_e( 'URL платежной формы', 'art-lms' ); ?></label></th>
 				<td>
 					<input
 						type="text"
@@ -695,7 +695,7 @@ class Art_LMS_Gateway_Prodamus extends Art_LMS_Payment_Gateway {
 						class="regular-text"
 						placeholder="https://example.payform.ru/"
 					>
-					<p class="description"><?php esc_html_e( 'Адрес вашей платёжной страницы Prodamus из личного кабинета.', 'art-lms' ); ?></p>
+					<p class="description"><?php esc_html_e( 'Адрес вашей платежной страницы Prodamus из личного кабинета.', 'art-lms' ); ?></p>
 				</td>
 			</tr>
 			<tr>
@@ -708,9 +708,9 @@ class Art_LMS_Gateway_Prodamus extends Art_LMS_Payment_Gateway {
 						value="<?php echo esc_attr( $secret_masked ); ?>"
 						class="regular-text"
 						autocomplete="new-password"
-						placeholder="<?php echo esc_attr( ! empty( $settings['secret_key'] ) ? __( 'Ключ сохранён — измените чтобы заменить', 'art-lms' ) : '' ); ?>"
+						placeholder="<?php echo esc_attr( ! empty( $settings['secret_key'] ) ? __( 'Ключ сохранен — измените чтобы заменить', 'art-lms' ) : '' ); ?>"
 					>
-					<p class="description"><?php esc_html_e( 'Секретный ключ платёжной формы для подписи ссылок и проверки webhook.', 'art-lms' ); ?></p>
+					<p class="description"><?php esc_html_e( 'Секретный ключ платежной формы для подписи ссылок и проверки webhook.', 'art-lms' ); ?></p>
 				</td>
 			</tr>
 			<tr>
@@ -732,8 +732,8 @@ class Art_LMS_Gateway_Prodamus extends Art_LMS_Payment_Gateway {
 					</p>
 					<?php if ( $is_test_mode ) : ?>
 						<p class="art-lms-payment-test-notice">
-							<strong><?php esc_html_e( 'Тестовый режим включён.', 'art-lms' ); ?></strong>
-							<?php esc_html_e( 'Выключите его перед приёмом реальных платежей.', 'art-lms' ); ?>
+							<strong><?php esc_html_e( 'Тестовый режим включен.', 'art-lms' ); ?></strong>
+							<?php esc_html_e( 'Выключите его перед приемом реальных платежей.', 'art-lms' ); ?>
 						</p>
 					<?php endif; ?>
 				</td>
@@ -762,7 +762,7 @@ class Art_LMS_Gateway_Prodamus extends Art_LMS_Payment_Gateway {
 						</button>
 					</div>
 					<p class="description">
-						<?php esc_html_e( 'Передаётся в каждом платеже как urlNotification. URL должен быть доступен из интернета (HTTPS). При локальной разработке через ngrok укажите ngrok-адрес в «Адрес WordPress» и «Адрес сайта».', 'art-lms' ); ?>
+						<?php esc_html_e( 'Передается в каждом платеже как urlNotification. URL должен быть доступен из интернета (HTTPS). При локальной разработке через ngrok укажите ngrok-адрес в «Адрес WordPress» и «Адрес сайта».', 'art-lms' ); ?>
 					</p>
 				</td>
 			</tr>

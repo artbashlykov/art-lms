@@ -42,11 +42,11 @@ $can_change_product = $is_new || Art_LMS_Orders::STATUS_PAID !== $order['status'
 						<td><?php echo esc_html( $order['id'] ); ?></td>
 					</tr>
 					<tr>
-						<th><?php esc_html_e( 'Платёжный шлюз', 'art-lms' ); ?></th>
+						<th><?php esc_html_e( 'Платежный шлюз', 'art-lms' ); ?></th>
 						<td><?php echo esc_html( Art_LMS_Orders::get_payment_gateway_label( $order ) ); ?></td>
 					</tr>
 					<tr>
-						<th><?php esc_html_e( 'ID для платёжной системы', 'art-lms' ); ?></th>
+						<th><?php esc_html_e( 'ID для платежной системы', 'art-lms' ); ?></th>
 						<td><code class="art-lms-break-anywhere"><?php echo esc_html( $order['payment_label'] ); ?></code></td>
 					</tr>
 					<tr>
@@ -61,7 +61,7 @@ $can_change_product = $is_new || Art_LMS_Orders::STATUS_PAID !== $order['status'
 					<?php endif; ?>
 					<?php if ( ! empty( $order['product_id'] ) ) : ?>
 						<tr>
-							<th><?php esc_html_e( 'Платёжная кнопка', 'art-lms' ); ?></th>
+							<th><?php esc_html_e( 'Платежная кнопка', 'art-lms' ); ?></th>
 							<td><?php echo esc_html( Art_LMS_Payment_Buttons::get_admin_title( (int) $order['product_id'] ) ); ?></td>
 						</tr>
 					<?php endif; ?>
@@ -91,7 +91,7 @@ $can_change_product = $is_new || Art_LMS_Orders::STATUS_PAID !== $order['status'
 					<td><input type="tel" name="phone" id="art_lms_order_phone" class="regular-text" value="<?php echo esc_attr( $order['phone'] ); ?>" inputmode="tel" autocomplete="off"></td>
 				</tr>
 				<tr>
-					<th scope="row"><label for="art_lms_order_product_id"><?php esc_html_e( 'Платёжная кнопка', 'art-lms' ); ?></label></th>
+					<th scope="row"><label for="art_lms_order_product_id"><?php esc_html_e( 'Платежная кнопка', 'art-lms' ); ?></label></th>
 					<td>
 						<?php if ( ! $can_change_product ) : ?>
 							<input type="hidden" name="product_id" value="<?php echo esc_attr( (string) $order['product_id'] ); ?>">
@@ -99,7 +99,7 @@ $can_change_product = $is_new || Art_LMS_Orders::STATUS_PAID !== $order['status'
 							<p class="description"><?php esc_html_e( 'Для оплаченного заказа продукт изменить нельзя.', 'art-lms' ); ?></p>
 						<?php else : ?>
 							<select name="product_id" id="art_lms_order_product_id" class="regular-text" required>
-								<option value=""><?php esc_html_e( '— Выберите платёжную кнопку —', 'art-lms' ); ?></option>
+								<option value=""><?php esc_html_e( '— Выберите платежную кнопку —', 'art-lms' ); ?></option>
 								<?php foreach ( $payment_buttons as $button ) : ?>
 									<option value="<?php echo esc_attr( (string) $button['id'] ); ?>" <?php selected( (int) $order['product_id'], (int) $button['id'] ); ?>>
 										<?php
@@ -120,7 +120,7 @@ $can_change_product = $is_new || Art_LMS_Orders::STATUS_PAID !== $order['status'
 							<?php endif; ?>
 							<p class="art-lms-order-product-materials" id="art_lms_order_product_materials" aria-live="polite"></p>
 							<?php if ( empty( $payment_buttons ) ) : ?>
-								<p class="description"><?php esc_html_e( 'Сначала создайте платёжную кнопку и привяжите к ней материалы.', 'art-lms' ); ?></p>
+								<p class="description"><?php esc_html_e( 'Сначала создайте платежную кнопку и привяжите к ней материалы.', 'art-lms' ); ?></p>
 							<?php endif; ?>
 						<?php endif; ?>
 					</td>

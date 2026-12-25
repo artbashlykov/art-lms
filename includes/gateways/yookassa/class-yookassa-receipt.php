@@ -209,8 +209,8 @@ class Art_LMS_Yookassa_Receipt {
 			'service'              => __( 'Услуга', 'art-lms' ),
 			'intellectual_activity' => __( 'Результаты интеллектуальной деятельности', 'art-lms' ),
 			'commodity'            => __( 'Товар', 'art-lms' ),
-			'payment'              => __( 'Платёж', 'art-lms' ),
-			'another'              => __( 'Иной предмет расчёта', 'art-lms' ),
+			'payment'              => __( 'Платеж', 'art-lms' ),
+			'another'              => __( 'Иной предмет расчета', 'art-lms' ),
 		);
 	}
 
@@ -219,7 +219,7 @@ class Art_LMS_Yookassa_Receipt {
 	 */
 	public static function get_payment_mode_options() {
 		return array(
-			'full_payment' => __( 'Полный расчёт', 'art-lms' ),
+			'full_payment' => __( 'Полный расчет', 'art-lms' ),
 			'full_prepayment' => __( 'Полная предоплата', 'art-lms' ),
 			'partial_prepayment' => __( 'Частичная предоплата', 'art-lms' ),
 			'advance'      => __( 'Аванс', 'art-lms' ),

@@ -45,11 +45,8 @@ class Art_LMS_Frontend_Seo {
 	 * @return bool
 	 */
 	public static function is_link_preview_bot() {
-		if ( empty( $_SERVER['HTTP_USER_AGENT'] ) ) {
-			return false;
-		}
-
-		$ua = strtolower( (string) wp_unslash( $_SERVER['HTTP_USER_AGENT'] ) );
+		$ua_raw = isset( $_SERVER['HTTP_USER_AGENT'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ) ) : '';
+		$ua     = strtolower( $ua_raw );
 
 		if ( '' === $ua ) {
 			return false;
@@ -108,6 +105,44 @@ class Art_LMS_Frontend_Seo {
 		}
 
 		self::$context = self::build_material_context( $material_id );
+		self::serve_preview_document();
+	}
+
+	/**
+	 * For link-preview bots without course access: print SEO shell and exit.
+	 *
+	 * @param WP_Post $item        Block or lesson.
+	 * @param int     $material_id Material ID.
+	 * @return bool True when a preview document was served.
+	 */
+	public static function maybe_serve_course_item_preview_for_crawler( $item, $material_id ) {
+		$material_id = absint( $material_id );
+
+		if ( ! $item instanceof WP_Post || ! $material_id || ! self::is_link_preview_bot() ) {
+			return false;
+		}
+
+		$material = get_post( $material_id );
+
+		if ( ! $material instanceof WP_Post || Art_LMS_Materials::POST_TYPE !== $material->post_type ) {
+			return false;
+		}
+
+		if ( 'publish' !== $material->post_status ) {
+			return false;
+		}
+
+		self::$context = self::build_course_item_context( $item, $material_id, false );
+		self::serve_preview_document();
+	}
+
+	/**
+	 * Print a meta-only preview document and stop.
+	 */
+	private static function serve_preview_document() {
+		if ( ! is_array( self::$context ) ) {
+			return;
+		}
 
 		status_header( 200 );
 		nocache_headers();
@@ -263,6 +298,16 @@ class Art_LMS_Frontend_Seo {
 
 			if ( $material_id && Art_LMS_Materials::user_can_view_material( $material_id ) ) {
 				self::$context = self::build_material_context( $material_id );
+				return self::$context;
+			}
+		}
+
+		if ( class_exists( 'Art_LMS_Course_Frontend' ) && Art_LMS_Course_Frontend::is_course_item_request() ) {
+			$item        = Art_LMS_Course_Frontend::get_current_item();
+			$material_id = Art_LMS_Course_Frontend::get_current_material_id();
+
+			if ( $item instanceof WP_Post && $material_id ) {
+				self::$context = self::build_course_item_context( $item, $material_id, true );
 				return self::$context;
 			}
 		}
@@ -430,6 +475,33 @@ class Art_LMS_Frontend_Seo {
 	}
 
 	/**
+	 * Public SEO fields for a block or lesson. Never uses the paid body.
+	 *
+	 * @param WP_Post $item         Block or lesson.
+	 * @param int     $material_id  Material ID.
+	 * @param bool    $allow_item_title Whether the published item title may be shown.
+	 * @return array{type:string,title:string,description:string,url:string,image:string}
+	 */
+	private static function build_course_item_context( $item, $material_id, $allow_item_title ) {
+		$context = self::build_material_context( $material_id );
+		$url     = class_exists( 'Art_LMS_Course_Frontend' ) ? Art_LMS_Course_Frontend::get_item_url( (int) $item->ID ) : '';
+
+		if ( $allow_item_title && 'publish' === $item->post_status ) {
+			$title = get_the_title( $item );
+			$title = is_string( $title ) ? trim( $title ) : '';
+
+			if ( '' !== $title ) {
+				$context['title'] = $title;
+			}
+		}
+
+		$context['type'] = 'course-item';
+		$context['url']  = $url ? $url : $context['url'];
+
+		return $context;
+	}
+
+	/**
 	 * Safe public description: excerpt only, never full protected content.
 	 *
 	 * @param int $material_id Material ID.
@@ -503,6 +575,7 @@ class Art_LMS_Frontend_Seo {
 			return $title;
 		}
 
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Core WordPress title separator filter.
 		$sep = apply_filters( 'document_title_separator', '-' );
 		$sep = is_string( $sep ) && '' !== $sep ? $sep : '-';
 
