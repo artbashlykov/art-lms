@@ -4,7 +4,7 @@ Tags: lms, elearning, payments, digital products, checkout
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.19.0
+Stable tag: 2.20.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -88,6 +88,11 @@ When a customer completes checkout with a live payment gateway enabled, the plug
 By default, no. If you enable **Delete all plugin data when uninstalling ART LMS** in the general plugin settings and then delete the plugin from the Plugins screen, the plugin removes its custom database tables, settings, materials, payment buttons, order/access records, plugin-specific user meta, and the `art_lms_customer` role. WordPress pages you selected in the settings are not deleted.
 
 == Changelog ==
+
+= 2.20.0 =
+* MAX: checkout accepts the client id from the URL as user_id or mart_id. If both are present, mart_id is used.
+* MAX: the ready payment-button link for the bot now uses user_id={user_id}. Older mart_id={user_id} links still work.
+* MAX: the client id is still stored on the order as mart_id. The WordPress buyer id is unchanged.
 
 = 2.19.0 =
 * Course builder: a material can be split into blocks and lessons, each with its own page.

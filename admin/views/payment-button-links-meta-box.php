@@ -110,7 +110,7 @@ $max_bot_url  = $is_published ? Art_LMS_Payment_Buttons::get_max_bot_checkout_li
 						sprintf(
 							/* translators: %s: query fragment with placeholder */
 							__( 'Для MAX-бота добавьте в конец ссылки: %s — подставится ID клиента. Без этого покупка не привяжется к чату.', 'art-lms' ),
-							'<code>&amp;mart_id={user_id}</code>'
+							'<code>&amp;user_id={user_id}</code>'
 						),
 						array(
 							'code' => array(),

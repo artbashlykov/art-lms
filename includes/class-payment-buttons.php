@@ -1011,9 +1011,10 @@ class Art_LMS_Payment_Buttons {
 	}
 
 	/**
-	 * Checkout URL with mart_id={user_id} placeholder for MAX bot funnels.
+	 * Checkout URL with user_id={user_id} placeholder for MAX bot funnels.
 	 *
 	 * Placeholder must stay literal (not URL-encoded) for MAX bot substitution.
+	 * Old funnel links with mart_id={user_id} are still accepted on checkout.
 	 *
 	 * @param int $button_id Button post ID.
 	 * @return string Empty when Max Bot is missing or checkout URL is unavailable.
@@ -1031,7 +1032,7 @@ class Art_LMS_Payment_Buttons {
 
 		$separator = false !== strpos( $url, '?' ) ? '&' : '?';
 
-		return $url . $separator . 'mart_id={user_id}';
+		return $url . $separator . 'user_id={user_id}';
 	}
 
 	/**

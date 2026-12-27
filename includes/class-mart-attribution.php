@@ -1,9 +1,10 @@
 <?php
 /**
- * Optional MAX messenger attribution (mart_id) on checkout — additive only.
+ * Optional MAX messenger attribution on checkout — additive only.
  *
- * Does not change payment gateways or grant-access logic. Stores digits-only
- * mart_id in order form_data when present in request / cookie.
+ * Accepts the MAX client number from the URL / form as mart_id or user_id.
+ * mart_id wins when both are present. Stores digits-only id in order form_data
+ * under the mart_id key. Does not change payment gateways or grant-access logic.
  *
  * @package Art_LMS
  */
@@ -15,10 +16,12 @@ defined( 'ABSPATH' ) || exit;
  */
 class Art_LMS_Mart_Attribution {
 
-	const PARAM       = 'mart_id';
-	const COOKIE      = 'art_lms_mart_id';
-	const COOKIE_DAYS = 14;
-	const FIELD_KEY   = 'mart_id';
+	const PARAM        = 'mart_id';
+	const PARAM_ALIAS  = 'user_id';
+	const SWITCH_PARAM = 'art_lms_user_switch';
+	const COOKIE       = 'art_lms_mart_id';
+	const COOKIE_DAYS  = 14;
+	const FIELD_KEY    = 'mart_id';
 
 	/**
 	 * Register hooks.
@@ -27,7 +30,8 @@ class Art_LMS_Mart_Attribution {
 		add_filter( 'art_lms_checkout_url', array( __CLASS__, 'filter_checkout_url' ), 20, 2 );
 		add_filter( 'art_lms_order_form_snapshot', array( __CLASS__, 'filter_order_form_snapshot' ), 10, 2 );
 		add_action( 'art_lms_checkout_form_after_fields', array( __CLASS__, 'render_hidden_field' ) );
-		add_action( 'template_redirect', array( __CLASS__, 'maybe_persist_cookie' ), 5 );
+		/* Checkout renders and exits on template_redirect priority 0. */
+		add_action( 'template_redirect', array( __CLASS__, 'maybe_persist_cookie' ), -1 );
 	}
 
 	/**
@@ -49,24 +53,20 @@ class Art_LMS_Mart_Attribution {
 	/**
 	 * Resolve from GET, POST, cookie (priority order).
 	 *
+	 * GET/POST: mart_id first, then user_id. user_id is ignored on the
+	 * WordPress user-switch URL, where user_id is a site account id.
+	 *
 	 * @return string
 	 */
 	public static function resolve_from_request() {
-		// Public marketing attribution (like UTM) — no nonce; always passed through self::sanitize().
-		if ( isset( $_GET[ self::PARAM ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized,WordPress.Security.NonceVerification.Recommended -- Sanitized via self::sanitize().
-			$from_get = self::sanitize( wp_unslash( $_GET[ self::PARAM ] ) );
-			if ( '' !== $from_get ) {
-				return $from_get;
-			}
+		$from_get = self::id_from_get();
+		if ( '' !== $from_get ) {
+			return $from_get;
 		}
 
-		if ( isset( $_POST[ self::PARAM ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
-			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized,WordPress.Security.NonceVerification.Missing -- Sanitized via self::sanitize(); checkout verifies CSRF elsewhere.
-			$from_post = self::sanitize( wp_unslash( $_POST[ self::PARAM ] ) );
-			if ( '' !== $from_post ) {
-				return $from_post;
-			}
+		$from_post = self::id_from_post();
+		if ( '' !== $from_post ) {
+			return $from_post;
 		}
 
 		if ( isset( $_COOKIE[ self::COOKIE ] ) ) {
@@ -78,19 +78,14 @@ class Art_LMS_Mart_Attribution {
 	}
 
 	/**
-	 * Persist cookie when URL carries mart_id (best-effort; URL remains primary).
+	 * Persist cookie when URL carries mart_id or user_id (best-effort; URL remains primary).
 	 */
 	public static function maybe_persist_cookie() {
 		if ( is_admin() || wp_doing_ajax() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
 			return;
 		}
 
-		if ( ! isset( $_GET[ self::PARAM ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-			return;
-		}
-
-		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized,WordPress.Security.NonceVerification.Recommended -- Sanitized via self::sanitize().
-		$id = self::sanitize( wp_unslash( $_GET[ self::PARAM ] ) );
+		$id = self::id_from_get();
 		if ( '' === $id ) {
 			return;
 		}
@@ -190,10 +185,7 @@ class Art_LMS_Mart_Attribution {
 		$snapshot = is_array( $snapshot ) ? $snapshot : array( 'fields' => array() );
 		$input    = is_array( $input ) ? $input : array();
 
-		$id = '';
-		if ( isset( $input[ self::PARAM ] ) ) {
-			$id = self::sanitize( $input[ self::PARAM ] );
-		}
+		$id = self::id_from_input( $input );
 		if ( '' === $id ) {
 			$id = self::resolve_from_request();
 		}
@@ -254,5 +246,89 @@ class Art_LMS_Mart_Attribution {
 		}
 
 		return '';
+	}
+
+	/**
+	 * MAX id from GET: mart_id, then user_id.
+	 *
+	 * @return string
+	 */
+	private static function id_from_get() {
+		// Public marketing attribution (like UTM) — no nonce; always passed through self::sanitize().
+		if ( isset( $_GET[ self::PARAM ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized,WordPress.Security.NonceVerification.Recommended -- Sanitized via self::sanitize().
+			$from_mart = self::sanitize( wp_unslash( $_GET[ self::PARAM ] ) );
+			if ( '' !== $from_mart ) {
+				return $from_mart;
+			}
+		}
+
+		if ( self::is_user_switch_request() ) {
+			return '';
+		}
+
+		if ( isset( $_GET[ self::PARAM_ALIAS ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized,WordPress.Security.NonceVerification.Recommended -- Sanitized via self::sanitize().
+			return self::sanitize( wp_unslash( $_GET[ self::PARAM_ALIAS ] ) );
+		}
+
+		return '';
+	}
+
+	/**
+	 * MAX id from POST: mart_id, then user_id.
+	 *
+	 * @return string
+	 */
+	private static function id_from_post() {
+		if ( isset( $_POST[ self::PARAM ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
+			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized,WordPress.Security.NonceVerification.Missing -- Sanitized via self::sanitize(); checkout verifies CSRF elsewhere.
+			$from_mart = self::sanitize( wp_unslash( $_POST[ self::PARAM ] ) );
+			if ( '' !== $from_mart ) {
+				return $from_mart;
+			}
+		}
+
+		if ( self::is_user_switch_request() ) {
+			return '';
+		}
+
+		if ( isset( $_POST[ self::PARAM_ALIAS ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
+			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized,WordPress.Security.NonceVerification.Missing -- Sanitized via self::sanitize(); checkout verifies CSRF elsewhere.
+			return self::sanitize( wp_unslash( $_POST[ self::PARAM_ALIAS ] ) );
+		}
+
+		return '';
+	}
+
+	/**
+	 * MAX id from checkout JSON / form input: mart_id, then user_id.
+	 *
+	 * @param array<string, mixed> $input Raw input.
+	 * @return string
+	 */
+	private static function id_from_input( $input ) {
+		if ( isset( $input[ self::PARAM ] ) ) {
+			$from_mart = self::sanitize( $input[ self::PARAM ] );
+			if ( '' !== $from_mart ) {
+				return $from_mart;
+			}
+		}
+
+		if ( isset( $input[ self::PARAM_ALIAS ] ) ) {
+			return self::sanitize( $input[ self::PARAM_ALIAS ] );
+		}
+
+		return '';
+	}
+
+	/**
+	 * User-switch URLs use user_id as a WordPress account id, not a MAX client.
+	 *
+	 * @return bool
+	 */
+	private static function is_user_switch_request() {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Flag check only; switch handler verifies nonce.
+		return ! empty( $_REQUEST[ self::SWITCH_PARAM ] );
 	}
 }
